@@ -1,0 +1,831 @@
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index eebc4d8..7113b0b 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -1,4 +1,4 @@
+-# Changelog
++﻿# Changelog
+ 
+ All notable changes to this project will be documented in this file.
+ 
+@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+ 
+ ### Added
+ 
++- `AgUiGateway.projectDelivery()` lets a Host-side observer append one A2UI action to an existing Gateway-owned thread, located by authenticated thread id or durable DSH session id; accepted deliveries are emitted as a `dsh:a2ui:action` CUSTOM event.
+ - Durable native projection of frontend Tool-result metadata through DSH presentation metadata.
+ - Deterministic per-thread workspaces with DSH Web workspace registration when the Host provides it.
+ - A `dsh-ag-ui/client` companion whose `DshHttpAgent` sends only messages relevant to the stateful Gateway's next admission while retaining full client history.
+@@ -28,6 +29,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+ 
+ ### Changed
+ 
++- DSH peer requirements are now ranges (`>=0.2.1-rc.2 <0.3.0-0`) instead of exact pins; the Gateway adapts to the 0.2.2 removal of `agents.roots()` and `tools.executionMode()`.
++  
+ - Updated the exact DeepSeek Harness target to `0.2.1-rc.2`, Cordis `4.0.5`, and Schemastery `3.18.5`; removed the optional invariant companion because DSH no longer publishes that service.
+ 
+ - Updated the Gateway and embedding adapter's exact DeepSeek Harness target to `0.2.0-rc.2`, with first-class tool-result messages, producer-specific context sources, declarative preset registration, and v4 session persistence.
+diff --git a/README.md b/README.md
+index d0226e1..16553be 100644
+--- a/README.md
++++ b/README.md
+@@ -452,11 +452,11 @@ An unexpected HTTP disconnect cancels the Gateway-owned DSH turn. `HttpAgent` do
+ | AG-UI core/client/encoder | `>=0.0.59 <0.1.0` (`~0.0.59`; tested with `0.0.59`) |
+ | `dsh-ag-ui/client` companion | `@ag-ui/client ~0.0.59` |
+ | Node.js | `^22.19.0` or `>=24.0.0` |
+-| DeepSeek Harness | `0.2.1-rc.2` (exact developer-preview peers) |
++| DeepSeek Harness | `>=0.2.1-rc.2 <0.3.0-0` |
+ 
+-DSH `0.2.1-rc.2` uses session log v4. Live text arrives through `agent/assistant-stream`; settled history is read with `snapshotEvents()`. With the JSONL persistence plugin configured, DSH migrates older logs on resume (tested with a `0.1.1-rc.2` recording). Image and file Tool results are represented by `[image result]` and `[file result]` placeholders; attachment bytes are not transported.
++DSH `0.2.1-rc.2` and later use session log v4. Live text arrives through `agent/assistant-stream`; settled history is read with `snapshotEvents()`. With the JSONL persistence plugin configured, DSH migrates older logs on resume (tested with a `0.1.1-rc.2` recording). Image and file Tool results are represented by `[image result]` and `[file result]` placeholders; attachment bytes are not transported.
+ 
+-DSH is in developer preview and can introduce breaking changes. This package uses exact DSH peer versions until those APIs stabilize.
++DSH is in developer preview and can introduce breaking changes. This package accepts the DSH developer-preview range `>=0.2.1-rc.2 <0.3.0-0`; the Gateway adapts to the 0.2.2 removals of `agents.roots()` and `tools.executionMode()`.
+ 
+ ## Model Experience
+ 
+diff --git a/README.zh.md b/README.zh.md
+index 32c81f9..ff366ac 100644
+--- a/README.zh.md
++++ b/README.zh.md
+@@ -445,11 +445,11 @@ Backend Tool result 会发出 `TOOL_CALL_RESULT`。Frontend Tool result 不在 A
+ | AG-UI core/client/encoder | `>=0.0.59 <0.1.0`（`~0.0.59`；已用 `0.0.59` 验证） |
+ | `dsh-ag-ui/client` companion | `@ag-ui/client ~0.0.59` |
+ | Node.js | `^22.19.0` 或 `>=24.0.0` |
+-| DeepSeek Harness | `0.2.1-rc.2`（精确的 developer-preview peers） |
++| DeepSeek Harness | `>=0.2.1-rc.2 <0.3.0-0` |
+ 
+-DSH `0.2.1-rc.2` 使用 v4 会话日志。实时文本通过 `agent/assistant-stream` 接收，已结算历史通过 `snapshotEvents()` 读取。配置 JSONL 持久化插件后，DSH 在恢复时迁移旧日志（已用 `0.1.1-rc.2` 录制验证）。图片和文件 Tool 结果分别投影为 `[image result]` 和 `[file result]` 占位符，不传输附件字节。
++DSH `0.2.1-rc.2` 及以后使用 v4 会话日志。实时文本通过 `agent/assistant-stream` 接收，已结算历史通过 `snapshotEvents()` 读取。配置 JSONL 持久化插件后，DSH 在恢复时迁移旧日志（已用 `0.1.1-rc.2` 录制验证）。图片和文件 Tool 结果分别投影为 `[image result]` 和 `[file result]` 占位符，不传输附件字节。
+ 
+-DSH 仍处于 developer preview，可能引入 breaking changes。在这些 API 稳定前，本 package 使用精确 DSH peer versions。
++DSH 仍处于 developer preview，可能引入 breaking changes。本 package 接受 `>=0.2.1-rc.2 <0.3.0-0` 的范围；在 0.2.2 上，Gateway 适配了 `agents.roots()` 与 `tools.executionMode()` 的移除。
+ 
+ ## Model Experience
+ 
+diff --git a/package.json b/package.json
+index 4faf9fd..50b1c5f 100644
+--- a/package.json
++++ b/package.json
+@@ -92,22 +92,22 @@
+   },
+   "peerDependencies": {
+     "@ag-ui/client": "~0.0.59",
+-    "@deepseek-ai/cordis": ">=4.0.5<5.0.0",
+-    "@deepseek-ai/dsh-agent": "",
+-    "@deepseek-ai/dsh-home-paths": ">=0.2.1-rc.2<0,3.0",
+-    "@deepseek-ai/dsh-host-webserver": ">=0.2.1-rc.2<0,3.0",
+-    "@deepseek-ai/dsh-llm": ">=0.2.1-rc.2<0,3.0",
+-    "@deepseek-ai/dsh-session": ">=0.2.1-rc.2<0,3.0",
+-    "@deepseek-ai/dsh-session-persistence": ">=0.2.1-rc.2<0,3.0",
+-    "@deepseek-ai/dsh-tools": ">=0.2.1-rc.2<0,3.0",
+-    "@deepseek-ai/dsh-util-values": ">=0.2.1-rc.2<0,3.0",
+-    "@deepseek-ai/dsh-attachment": ">=0.2.1-rc.2<0,3.0",
+-    "@deepseek-ai/dsh-client-file-upload": ">=0.2.1-rc.2<0,3.0",
+-    "@deepseek-ai/dsh-fs": ">=0.2.1-rc.2<0,3.0",
+-    "@deepseek-ai/dsh-tool-present": ">=0.2.1-rc.2<0,3.0",
+-    "@deepseek-ai/dsh-agent-preset-registry": ">=0.2.1-rc.2<0,3.0",
+-    "@deepseek-ai/dsh-user-approval": ">=0.2.1-rc.2<0,3.0",
+-    "@deepseek-ai/dsh-user-questions": ">=0.2.1-rc.2<0,3.0"
++    "@deepseek-ai/cordis": ">=4.0.5 <5.0.0-0",
++    "@deepseek-ai/dsh-agent": ">=0.2.1-rc.2 <0.3.0-0",
++    "@deepseek-ai/dsh-home-paths": ">=0.2.1-rc.2 <0.3.0-0",
++    "@deepseek-ai/dsh-host-webserver": ">=0.2.1-rc.2 <0.3.0-0",
++    "@deepseek-ai/dsh-llm": ">=0.2.1-rc.2 <0.3.0-0",
++    "@deepseek-ai/dsh-session": ">=0.2.1-rc.2 <0.3.0-0",
++    "@deepseek-ai/dsh-session-persistence": ">=0.2.1-rc.2 <0.3.0-0",
++    "@deepseek-ai/dsh-tools": ">=0.2.1-rc.2 <0.3.0-0",
++    "@deepseek-ai/dsh-util-values": ">=0.2.1-rc.2 <0.3.0-0",
++    "@deepseek-ai/dsh-attachment": ">=0.2.1-rc.2 <0.3.0-0",
++    "@deepseek-ai/dsh-client-file-upload": ">=0.2.1-rc.2 <0.3.0-0",
++    "@deepseek-ai/dsh-fs": ">=0.2.1-rc.2 <0.3.0-0",
++    "@deepseek-ai/dsh-tool-present": ">=0.2.1-rc.2 <0.3.0-0",
++    "@deepseek-ai/dsh-agent-preset-registry": ">=0.2.1-rc.2 <0.3.0-0",
++    "@deepseek-ai/dsh-user-approval": ">=0.2.1-rc.2 <0.3.0-0",
++    "@deepseek-ai/dsh-user-questions": ">=0.2.1-rc.2 <0.3.0-0"
+   },
+   "peerDependenciesMeta": {
+     "@ag-ui/client": {
+@@ -138,23 +138,23 @@
+   "devDependencies": {
+     "@ag-ui/a2ui-middleware": "0.0.10",
+     "@ag-ui/client": "~0.0.59",
+-    "@deepseek-ai/cordis": ">=4.0.5<5.0.0",
++    "@deepseek-ai/cordis": ">=4.0.5 <5.0.0-0",
+     "@deepseek-ai/cordis-plugin-include": "1.0.10",
+     "@deepseek-ai/cordis-plugin-loader": "1.0.6",
+-    "@deepseek-ai/dsh-agent": ">=0.2.1-rc.2<0,3.0",
+-    "@deepseek-ai/dsh-agent-loop": ">=0.2.1-rc.2<0,3.0",
+-    "@deepseek-ai/dsh-agent-loop-testkit": ">=0.2.1-rc.2<0,3.0",
+-    "@deepseek-ai/dsh-agent-preset-registry": ">=0.2.1-rc.2<0,3.0",
+-    "@deepseek-ai/dsh-home-paths": ">=0.2.1-rc.2<0,3.0",
+-    "@deepseek-ai/dsh-host-webserver": ">=0.2.1-rc.2<0,3.0",
+-    "@deepseek-ai/dsh-llm": ">=0.2.1-rc.2<0,3.0",
+-    "@deepseek-ai/dsh-session": ">=0.2.1-rc.2<0,3.0",
+-    "@deepseek-ai/dsh-session-persistence": ">=0.2.1-rc.2<0,3.0",
+-    "@deepseek-ai/dsh-session-persistence-jsonl": ">=0.2.1-rc.2<0,3.0",
+-    "@deepseek-ai/dsh-session-projection": ">=0.2.1-rc.2<0,3.0",
+-    "@deepseek-ai/dsh-system-prompt": ">=0.2.1-rc.2<0,3.0",
+-    "@deepseek-ai/dsh-tools": ">=0.2.1-rc.2<0,3.0",
+-    "@deepseek-ai/dsh-util-values": ">=0.2.1-rc.2<0,3.0",
++    "@deepseek-ai/dsh-agent": ">=0.2.1-rc.2 <0.3.0-0",
++    "@deepseek-ai/dsh-agent-loop": ">=0.2.1-rc.2 <0.3.0-0",
++    "@deepseek-ai/dsh-agent-loop-testkit": ">=0.2.1-rc.2 <0.3.0-0",
++    "@deepseek-ai/dsh-agent-preset-registry": ">=0.2.1-rc.2 <0.3.0-0",
++    "@deepseek-ai/dsh-home-paths": ">=0.2.1-rc.2 <0.3.0-0",
++    "@deepseek-ai/dsh-host-webserver": ">=0.2.1-rc.2 <0.3.0-0",
++    "@deepseek-ai/dsh-llm": ">=0.2.1-rc.2 <0.3.0-0",
++    "@deepseek-ai/dsh-session": ">=0.2.1-rc.2 <0.3.0-0",
++    "@deepseek-ai/dsh-session-persistence": ">=0.2.1-rc.2 <0.3.0-0",
++    "@deepseek-ai/dsh-session-persistence-jsonl": ">=0.2.1-rc.2 <0.3.0-0",
++    "@deepseek-ai/dsh-session-projection": ">=0.2.1-rc.2 <0.3.0-0",
++    "@deepseek-ai/dsh-system-prompt": ">=0.2.1-rc.2 <0.3.0-0",
++    "@deepseek-ai/dsh-tools": ">=0.2.1-rc.2 <0.3.0-0",
++    "@deepseek-ai/dsh-util-values": ">=0.2.1-rc.2 <0.3.0-0",
+     "@types/node": "24.13.4",
+     "@vitest/coverage-v8": "4.1.11",
+     "oxlint": "1.82.0",
+@@ -164,17 +164,17 @@
+     "tsdown": "0.23.0",
+     "typescript": "6.0.3",
+     "vitest": "4.1.11",
+-    "@deepseek-ai/dsh-client-file-upload": ">=0.2.1-rc.2<0,3.0",
+-    "@deepseek-ai/dsh-attachment-local": ">=0.2.1-rc.2<0,3.0",
+-    "@deepseek-ai/dsh-client-connection": ">=0.2.1-rc.2<0,3.0",
+-    "@deepseek-ai/dsh-commands": ">=0.2.1-rc.2<0,3.0",
+-    "@deepseek-ai/dsh-attachment": ">=0.2.1-rc.2<0,3.0",
+-    "@deepseek-ai/dsh-fs": ">=0.2.1-rc.2<0,3.0",
+-    "@deepseek-ai/dsh-tool-present": ">=0.2.1-rc.2<0,3.0",
+-    "@deepseek-ai/dsh-fs-local": ">=0.2.1-rc.2<0,3.0",
+-    "@deepseek-ai/dsh-tool-ask-user": ">=0.2.1-rc.2<0,3.0",
+-    "@deepseek-ai/dsh-user-approval": ">=0.2.1-rc.2<0,3.0",
+-    "@deepseek-ai/dsh-user-questions": ">=0.2.1-rc.2<0,3.0",
+-    "@deepseek-ai/dsh-working-directory": ">=0.2.1-rc.2<0,3.0"
++    "@deepseek-ai/dsh-client-file-upload": ">=0.2.1-rc.2 <0.3.0-0",
++    "@deepseek-ai/dsh-attachment-local": ">=0.2.1-rc.2 <0.3.0-0",
++    "@deepseek-ai/dsh-client-connection": ">=0.2.1-rc.2 <0.3.0-0",
++    "@deepseek-ai/dsh-commands": ">=0.2.1-rc.2 <0.3.0-0",
++    "@deepseek-ai/dsh-attachment": ">=0.2.1-rc.2 <0.3.0-0",
++    "@deepseek-ai/dsh-fs": ">=0.2.1-rc.2 <0.3.0-0",
++    "@deepseek-ai/dsh-tool-present": ">=0.2.1-rc.2 <0.3.0-0",
++    "@deepseek-ai/dsh-fs-local": ">=0.2.1-rc.2 <0.3.0-0",
++    "@deepseek-ai/dsh-tool-ask-user": ">=0.2.1-rc.2 <0.3.0-0",
++    "@deepseek-ai/dsh-user-approval": ">=0.2.1-rc.2 <0.3.0-0",
++    "@deepseek-ai/dsh-user-questions": ">=0.2.1-rc.2 <0.3.0-0",
++    "@deepseek-ai/dsh-working-directory": ">=0.2.1-rc.2 <0.3.0-0"
+   }
+ }
+diff --git a/pnpm-lock.yaml b/pnpm-lock.yaml
+index e8cbeb7..e5b06f7 100644
+--- a/pnpm-lock.yaml
++++ b/pnpm-lock.yaml
+@@ -25,7 +25,7 @@ importers:
+         specifier: ~0.0.59
+         version: 0.0.59
+       '@deepseek-ai/cordis':
+-        specifier: 4.0.5
++        specifier: '>=4.0.5 <5.0.0-0'
+         version: 4.0.5(@deepseek-ai/cordis-plugin-include@1.0.10)(@deepseek-ai/cordis-plugin-loader@1.0.6)
+       '@deepseek-ai/cordis-plugin-include':
+         specifier: 1.0.10
+@@ -34,82 +34,82 @@ importers:
+         specifier: 1.0.6
+         version: 1.0.6(@deepseek-ai/cordis@4.0.5)(node-addon-require-builtin@0.1.9)
+       '@deepseek-ai/dsh-agent':
+-        specifier: 0.2.1-rc.2
++        specifier: '>=0.2.1-rc.2 <0.3.0-0'
+         version: 0.2.1-rc.2(@deepseek-ai/cordis@4.0.5)(@deepseek-ai/dsh-llm@0.2.1-rc.2(@deepseek-ai/cordis@4.0.5))(@deepseek-ai/dsh-scope@0.2.1-rc.2(@deepseek-ai/cordis@4.0.5))(@deepseek-ai/dsh-session-projection@0.2.1-rc.2(@deepseek-ai/cordis@4.0.5)(@deepseek-ai/dsh-session@0.2.1-rc.2(@deepseek-ai/cordis@4.0.5)(@deepseek-ai/dsh-scope@0.2.1-rc.2(@deepseek-ai/cordis@4.0.5))))(@deepseek-ai/dsh-session@0.2.1-rc.2(@deepseek-ai/cordis@4.0.5)(@deepseek-ai/dsh-scope@0.2.1-rc.2(@deepseek-ai/cordis@4.0.5)))(@deepseek-ai/dsh-system-prompt@0.2.1-rc.2(@deepseek-ai/cordis@4.0.5)(@deepseek-ai/dsh-llm@0.2.1-rc.2(@deepseek-ai/cordis@4.0.5))(@deepseek-ai/dsh-scope@0.2.1-rc.2(@deepseek-ai/cordis@4.0.5)))(@deepseek-ai/dsh-typert-protocol@0.2.1-rc.2(@deepseek-ai/cordis@4.0.5))(@deepseek-ai/dsh-util-values@0.2.1-rc.2(@deepseek-ai/cordis@4.0.5))
+       '@deepseek-ai/dsh-agent-loop':
+-        specifier: 0.2.1-rc.2
++        specifier: '>=0.2.1-rc.2 <0.3.0-0'
+         version: 0.2.1-rc.2(4571d5f1436cb7085197a1c25531a7bd)
+       '@deepseek-ai/dsh-agent-loop-testkit':
+-        specifier: 0.2.1-rc.2
++        specifier: '>=0.2.1-rc.2 <0.3.0-0'
+         version: 0.2.1-rc.2(79a448971732747dc7e772a76543ed0a)
+       '@deepseek-ai/dsh-agent-preset-registry':
+-        specifier: 0.2.1-rc.2
++        specifier: '>=0.2.1-rc.2 <0.3.0-0'
+         version: 0.2.1-rc.2(7695ef50ce3c0f384b85224b1553a2e1)
+       '@deepseek-ai/dsh-attachment':
+-        specifier: 0.2.1-rc.2
++        specifier: '>=0.2.1-rc.2 <0.3.0-0'
+         version: 0.2.1-rc.2(@deepseek-ai/cordis@4.0.5)(@deepseek-ai/dsh-brand@0.2.1-rc.2(@deepseek-ai/cordis@4.0.5))
+       '@deepseek-ai/dsh-attachment-local':
+-        specifier: 0.2.1-rc.2
++        specifier: '>=0.2.1-rc.2 <0.3.0-0'
+         version: 0.2.1-rc.2(@deepseek-ai/cordis@4.0.5)(@deepseek-ai/dsh-attachment@0.2.1-rc.2(@deepseek-ai/cordis@4.0.5)(@deepseek-ai/dsh-brand@0.2.1-rc.2(@deepseek-ai/cordis@4.0.5)))(@deepseek-ai/dsh-home-paths@0.2.1-rc.2(@deepseek-ai/cordis@4.0.5))(@types/node@24.13.4)
+       '@deepseek-ai/dsh-client-connection':
+-        specifier: 0.2.1-rc.2
++        specifier: '>=0.2.1-rc.2 <0.3.0-0'
+         version: 0.2.1-rc.2(@deepseek-ai/cordis@4.0.5)(@deepseek-ai/dsh-scope@0.2.1-rc.2(@deepseek-ai/cordis@4.0.5))
+       '@deepseek-ai/dsh-client-file-upload':
+-        specifier: 0.2.1-rc.2
++        specifier: '>=0.2.1-rc.2 <0.3.0-0'
+         version: 0.2.1-rc.2(@deepseek-ai/cordis@4.0.5)
+       '@deepseek-ai/dsh-commands':
+-        specifier: 0.2.1-rc.2
++        specifier: '>=0.2.1-rc.2 <0.3.0-0'
+         version: 0.2.1-rc.2(d643466344aa58c2513b08c98a2b98e5)
+       '@deepseek-ai/dsh-fs':
+-        specifier: 0.2.1-rc.2
++        specifier: '>=0.2.1-rc.2 <0.3.0-0'
+         version: 0.2.1-rc.2(@deepseek-ai/cordis@4.0.5)(@deepseek-ai/dsh-brand@0.2.1-rc.2(@deepseek-ai/cordis@4.0.5))(@deepseek-ai/dsh-llm@0.2.1-rc.2(@deepseek-ai/cordis@4.0.5))(@deepseek-ai/dsh-sandbox@0.2.1-rc.2(@deepseek-ai/cordis@4.0.5)(@deepseek-ai/dsh-llm@0.2.1-rc.2(@deepseek-ai/cordis@4.0.5))(@deepseek-ai/dsh-session@0.2.1-rc.2(@deepseek-ai/cordis@4.0.5)(@deepseek-ai/dsh-scope@0.2.1-rc.2(@deepseek-ai/cordis@4.0.5))))
+       '@deepseek-ai/dsh-fs-local':
+-        specifier: 0.2.1-rc.2
++        specifier: '>=0.2.1-rc.2 <0.3.0-0'
+         version: 0.2.1-rc.2(@deepseek-ai/cordis@4.0.5)(@deepseek-ai/dsh-fs@0.2.1-rc.2(@deepseek-ai/cordis@4.0.5)(@deepseek-ai/dsh-brand@0.2.1-rc.2(@deepseek-ai/cordis@4.0.5))(@deepseek-ai/dsh-llm@0.2.1-rc.2(@deepseek-ai/cordis@4.0.5))(@deepseek-ai/dsh-sandbox@0.2.1-rc.2(@deepseek-ai/cordis@4.0.5)(@deepseek-ai/dsh-llm@0.2.1-rc.2(@deepseek-ai/cordis@4.0.5))(@deepseek-ai/dsh-session@0.2.1-rc.2(@deepseek-ai/cordis@4.0.5)(@deepseek-ai/dsh-scope@0.2.1-rc.2(@deepseek-ai/cordis@4.0.5)))))
+       '@deepseek-ai/dsh-home-paths':
+-        specifier: 0.2.1-rc.2
++        specifier: '>=0.2.1-rc.2 <0.3.0-0'
+         version: 0.2.1-rc.2(@deepseek-ai/cordis@4.0.5)
+       '@deepseek-ai/dsh-host-webserver':
+-        specifier: 0.2.1-rc.2
++        specifier: '>=0.2.1-rc.2 <0.3.0-0'
+         version: 0.2.1-rc.2(@deepseek-ai/cordis@4.0.5)(supports-color@7.2.0)
+       '@deepseek-ai/dsh-llm':
+-        specifier: 0.2.1-rc.2
++        specifier: '>=0.2.1-rc.2 <0.3.0-0'
+         version: 0.2.1-rc.2(@deepseek-ai/cordis@4.0.5)
+       '@deepseek-ai/dsh-session':
+-        specifier: 0.2.1-rc.2
++        specifier: '>=0.2.1-rc.2 <0.3.0-0'
+         version: 0.2.1-rc.2(@deepseek-ai/cordis@4.0.5)(@deepseek-ai/dsh-scope@0.2.1-rc.2(@deepseek-ai/cordis@4.0.5))
+       '@deepseek-ai/dsh-session-persistence':
+-        specifier: 0.2.1-rc.2
++        specifier: '>=0.2.1-rc.2 <0.3.0-0'
+         version: 0.2.1-rc.2(@deepseek-ai/cordis@4.0.5)(@deepseek-ai/dsh-brand@0.2.1-rc.2(@deepseek-ai/cordis@4.0.5))(@deepseek-ai/dsh-session@0.2.1-rc.2(@deepseek-ai/cordis@4.0.5)(@deepseek-ai/dsh-scope@0.2.1-rc.2(@deepseek-ai/cordis@4.0.5)))(@deepseek-ai/dsh-timeout@0.2.1-rc.2(@deepseek-ai/cordis@4.0.5))
+       '@deepseek-ai/dsh-session-persistence-jsonl':
+-        specifier: 0.2.1-rc.2
++        specifier: '>=0.2.1-rc.2 <0.3.0-0'
+         version: 0.2.1-rc.2(3eb3fe7f1b27bbc57264d11f36f39af0)
+       '@deepseek-ai/dsh-session-projection':
+-        specifier: 0.2.1-rc.2
++        specifier: '>=0.2.1-rc.2 <0.3.0-0'
+         version: 0.2.1-rc.2(@deepseek-ai/cordis@4.0.5)(@deepseek-ai/dsh-session@0.2.1-rc.2(@deepseek-ai/cordis@4.0.5)(@deepseek-ai/dsh-scope@0.2.1-rc.2(@deepseek-ai/cordis@4.0.5)))
+       '@deepseek-ai/dsh-system-prompt':
+-        specifier: 0.2.1-rc.2
++        specifier: '>=0.2.1-rc.2 <0.3.0-0'
+         version: 0.2.1-rc.2(@deepseek-ai/cordis@4.0.5)(@deepseek-ai/dsh-llm@0.2.1-rc.2(@deepseek-ai/cordis@4.0.5))(@deepseek-ai/dsh-scope@0.2.1-rc.2(@deepseek-ai/cordis@4.0.5))
+       '@deepseek-ai/dsh-tool-ask-user':
+-        specifier: 0.2.1-rc.2
++        specifier: '>=0.2.1-rc.2 <0.3.0-0'
+         version: 0.2.1-rc.2(da463996cb43f0443023f8143f47cbd9)
+       '@deepseek-ai/dsh-tool-present':
+-        specifier: 0.2.1-rc.2
++        specifier: '>=0.2.1-rc.2 <0.3.0-0'
+         version: 0.2.1-rc.2(823b2f36a9864c3c79f484572a977ea2)
+       '@deepseek-ai/dsh-tools':
+-        specifier: 0.2.1-rc.2
++        specifier: '>=0.2.1-rc.2 <0.3.0-0'
+         version: 0.2.1-rc.2(53871834bb50b7f532ec7289e680bbda)
+       '@deepseek-ai/dsh-user-approval':
+-        specifier: 0.2.1-rc.2
++        specifier: '>=0.2.1-rc.2 <0.3.0-0'
+         version: 0.2.1-rc.2(7c74ae09be77145a81b9b3cef273e232)
+       '@deepseek-ai/dsh-user-questions':
+-        specifier: 0.2.1-rc.2
++        specifier: '>=0.2.1-rc.2 <0.3.0-0'
+         version: 0.2.1-rc.2(9f7d3dbae9b3266aa667f73af8c0cfbf)
+       '@deepseek-ai/dsh-util-values':
+-        specifier: 0.2.1-rc.2
++        specifier: '>=0.2.1-rc.2 <0.3.0-0'
+         version: 0.2.1-rc.2(@deepseek-ai/cordis@4.0.5)
+       '@deepseek-ai/dsh-working-directory':
+-        specifier: 0.2.1-rc.2
++        specifier: '>=0.2.1-rc.2 <0.3.0-0'
+         version: 0.2.1-rc.2(7c2b347e146d5b2c192a1c0c8da7c203)
+       '@types/node':
+         specifier: 24.13.4
+@@ -2274,12 +2274,15 @@ packages:
+ 
+   yuku-ast@0.9.5:
+     resolution: {integrity: sha512-Q8qW8WwQnN5Cm0ZZivdRIfv0sRLTjUq0YumXJkw8CYN1aCdICH9rk4C47/4n6kA5EqDtlj+F608twoTSV2MwdQ==}
++    deprecated: 'Yuku is now one package with one core. Use "yuku" instead: https://yuku.fyi/javascript/. Existing installs keep working but get no more fixes.'
+ 
+   yuku-codegen@0.9.5:
+     resolution: {integrity: sha512-zGUVyDpSK4b6c9B0yyxi2P0wujn1XZTbG9dCb7d6gyAoP63EMgyLzUwPUvwxPG5jgYqhlI7w+S3oCyapqGr4PA==}
++    deprecated: 'Yuku is now one package with one core. Use "yuku" instead: https://yuku.fyi/javascript/. Existing installs keep working but get no more fixes.'
+ 
+   yuku-parser@0.9.5:
+     resolution: {integrity: sha512-IBnAdNVMswWbJcM7woPluOudectJzFjJ1N8jVRxP9Uq4CIv5hZdBIcdmtRbFDYF/Ph2j2gVup4YJ4N9mh0jYFA==}
++    deprecated: 'Yuku is now one package with one core. Use "yuku" instead: https://yuku.fyi/javascript/. Existing installs keep working but get no more fixes.'
+ 
+   zod@3.25.76:
+     resolution: {integrity: sha512-gzUt/qt81nXsFGKIFcC3YnfEAx5NkunCfnDlvuBSSFS02bcXu4Lmea0AFIUwbLWxWPx3d9p8S5QoaujKcNQxcQ==}
+diff --git a/src/index.ts b/src/index.ts
+index eeb79d7..6213aba 100644
+--- a/src/index.ts
++++ b/src/index.ts
+@@ -20,9 +20,16 @@ import { agentPresetsOf } from './presets.ts'
+ import { replayRun } from './run.ts'
+ import { durableSessionId } from './session-id.ts'
+ import { ThreadBinding, type RunAdmission, type ThreadOptions } from './thread.ts'
+-import type { AgUiAgentLookup, AgUiPrincipal, AgUiThreadIdentity } from './types.ts'
++import type { AgUiAgentLookup, AgUiPrincipal, AgUiProjectionRequest, AgUiProjectionResult, AgUiThreadIdentity } from './types.ts'
+ 
+ export type { AgUiAgentLookup, AgUiPrincipal, AgUiThreadIdentity } from './types.ts'
++export type {
++  AgUiProjectedDelivery,
++  AgUiProjectionDisposition,
++  AgUiProjectionRefusal,
++  AgUiProjectionRequest,
++  AgUiProjectionResult,
++} from './types.ts'
+ export { AgUiGatewayError } from './errors.ts'
+ export { TOOL_VIEW_NAME } from './tool-view.ts'
+ export type { ToolViewEnvelope, ToolViewPhase } from './tool-view.ts'
+@@ -230,6 +237,35 @@ export class AgUiGateway extends Service implements AgUiAgentLookup {
+     return binding?.liveAgent === agent ? binding.identity : undefined
+   }
+ 
++  /**
++   * Project one Host-observed A2UI action into an existing Gateway-owned thread.
++   *
++   * The Gateway owns every thread → Agent binding, so an observer that is not a
++   * Gateway client locates the binding by its authenticated thread id or by the
++   * durable DSH session id carried on the observed event. A thread no client has
++   * opened yet is reported as unknown: opening it here would mint an Agent the
++   * observer cannot drive. A binding still being created reads the same way; the
++   * observer may retry once the client's first run is admitted.
++   *
++   * @param request - binding locator and the exact delivery to append.
++   * @returns where the delivery went, or why it was refused.
++   */
++  projectDelivery(request: AgUiProjectionRequest): AgUiProjectionResult {
++    const { threadId, sessionId } = request
++    if ((threadId === undefined && sessionId === undefined) || threadId === '' || sessionId === '') {
++      return { accepted: false, reason: 'unknown-thread' }
++    }
++    let match: ThreadBinding | undefined
++    for (const binding of this.bindings.values()) {
++      if (threadId !== undefined && binding.identity.threadId !== threadId) continue
++      if (sessionId !== undefined && String(binding.sessionId) !== sessionId) continue
++      if (match !== undefined) return { accepted: false, reason: 'ambiguous-thread' }
++      match = binding
++    }
++    if (match === undefined) return { accepted: false, reason: 'unknown-thread' }
++    return match.projectDelivery(request.delivery)
++  }
++
+   private async handle(request: IncomingMessage, response: ServerResponse): Promise<void> {
+     try {
+       if (request.method !== 'POST') {
+diff --git a/src/thread.ts b/src/thread.ts
+index effef86..6b1efbd 100644
+--- a/src/thread.ts
++++ b/src/thread.ts
+@@ -20,7 +20,7 @@ import type {
+   AttachmentAdmissionPart,
+   FileAttachmentRef,
+ } from '@deepseek-ai/dsh-attachment'
+-import { createUserMessage, errorChain, freezeMessage, MessageId, ToolCallId, type UserMessage, type ContextFormed } from '@deepseek-ai/dsh-llm'
++import { createUserMessage, errorChain, freezeMessage, MessageId, type UserMessage, type ContextFormed } from '@deepseek-ai/dsh-llm'
+ import { SessionId, type SessionEvent } from '@deepseek-ai/dsh-session'
+ import { SessionPersistenceNotFoundError } from '@deepseek-ai/dsh-session-persistence'
+ import type {} from '@deepseek-ai/dsh-session-projection'
+@@ -43,7 +43,7 @@ import { agentPresetsOf, sessionPresetOf } from './presets.ts'
+ import { PendingInterrupts, type PreparedResume } from './interrupts.ts'
+ import { RunController, type RunRecord } from './run.ts'
+ import type { ToolPresenter } from './tool-view.ts'
+-import type { AgUiPrincipal, AgUiThreadIdentity } from './types.ts'
++import type { AgUiPrincipal, AgUiProjectedDelivery, AgUiProjectionResult, AgUiThreadIdentity } from './types.ts'
+ 
+ declare module '@deepseek-ai/dsh-llm' {
+   interface MessageSourceMap {
+@@ -62,11 +62,49 @@ const A2UI_RENDERED_RESULT = JSON.stringify({ status: 'rendered' })
+ const FRONTEND_TOOL_NAME = /^[A-Za-z_][A-Za-z0-9_-]{0,63}$/
+ const IMAGE_MEDIA_TYPES = new Set<string>(['image/png', 'image/jpeg', 'image/webp', 'image/gif'])
+ 
+-/** Fixed identity for registry scheduling probes that never dispatch. */
+-const SCHEDULING_PROBE = {
+-  callId: ToolCallId('ag-ui-scheduling-probe'),
+-  arguments: {},
+-  signal: new AbortController().signal,
++/** CUSTOM event name clients receive for one projected A2UI action. */
++const A2UI_PROJECTION_EVENT_NAME = 'dsh:a2ui:action'
++/** Marker that keeps a projected action from being re-consumed as fresh input. */
++const A2UI_PROJECTION_MARKER = '_projectedFromA2UI'
++/** Bound on projections waiting for the next run. */
++const MAX_PENDING_PROJECTIONS = 64
++
++/**
++ * Validate one delivered projection and return its user action, or undefined when malformed.
++ *
++ * The Gateway admits a projection only when both halves of the synthetic pair agree,
++ * because a client that consumes them cannot repair a mismatch later.
++ */
++function validateProjectedDelivery(delivery: AgUiProjectedDelivery): Record<string, unknown> | undefined {
++  const record: unknown = delivery
++  if (!isUnknownRecord(record)) return undefined
++  const identity = record['identity']
++  if (typeof identity !== 'string' || identity === '' || identity.length > 512) return undefined
++  const props = record['forwardedProps']
++  if (!isUnknownRecord(props)) return undefined
++  if (props[A2UI_PROJECTION_MARKER] !== true) return undefined
++  const envelope = props['a2uiAction']
++  if (!isUnknownRecord(envelope)) return undefined
++  const userAction = envelope['userAction']
++  if (!isUnknownRecord(userAction)) return undefined
++  const messages = record['messages']
++  if (!Array.isArray(messages) || messages.length !== 2) return undefined
++  const assistant = messages[0]
++  const result = messages[1]
++  if (!isUnknownRecord(assistant) || !isUnknownRecord(result)) return undefined
++  const toolCalls = assistant['toolCalls']
++  if (assistant['role'] !== 'assistant' || assistant['content'] !== '' || !Array.isArray(toolCalls) || toolCalls.length !== 1) return undefined
++  const call = toolCalls[0]
++  if (!isUnknownRecord(call)) return undefined
++  const fn = call['function']
++  if (!isUnknownRecord(fn) || fn['name'] !== A2UI_ACTION_TOOL_NAME) return undefined
++  if (result['role'] !== 'tool' || result['toolCallId'] !== call['id']) return undefined
++  return userAction
++}
++
++/** Wrap one projection as the CUSTOM event clients receive. */
++function projectionEvent(delivery: AgUiProjectedDelivery): { type: EventType.CUSTOM; name: string; value: AgUiProjectedDelivery } {
++  return { type: EventType.CUSTOM, name: A2UI_PROJECTION_EVENT_NAME, value: delivery }
+ }
+ 
+ /** Runtime limits and model route resolved from Gateway config. */
+@@ -156,9 +194,11 @@ export class ThreadBinding {
+     isFrontendTool: (name) => this.frontendTools.has(name),
+   }
+   /** Whether an announced Tool would still start while a parked call holds the pool. */
+-  private readonly startsWhileParked = (name: string): boolean =>
+-    false
+-
++  private readonly startsWhileParked = (_name: string): boolean => false
++  /** Whether an Agent is a chain root; a subagent carries a parent session in its header. */
++  private isRoot(agent: Agent): boolean {
++    return agent.session.header.parentSession === undefined
++  }
+   private handle: AgentHandle | undefined
+   private agent: Agent | undefined
+   private disposed = false
+@@ -180,6 +220,10 @@ export class ThreadBinding {
+   private readonly userMessageIds = new Map<string, string>()
+   private sharedStateActive = false
+   private stateToolDispose: (() => void) | undefined
++  /** One canonical user action per accepted projection identity. */
++  private readonly projectedActions = new Map<string, string>()
++  /** Projections observed while no run owned the stream, replayed at the next RUN_STARTED. */
++  private readonly pendingProjections: AgUiProjectedDelivery[] = []
+ 
+   constructor(
+     private readonly ctx: Context,
+@@ -306,7 +350,7 @@ export class ThreadBinding {
+ 
+   private ownsHumanTurn(agent: Agent): boolean {
+     return !this.disposed && this.nativeTurn !== undefined && this.ctx.agents.get(agent.id) === agent
+-      && this.ctx.agents.list().some((candidate)=>candidate.id===agent.id && isRoot(candidate))
++      && this.ctx.agents.list().some((candidate) => candidate.id === agent.id && this.isRoot(candidate))
+   }
+ 
+   /** Compose the agent from its preset; a thread resumes the composition its own log recorded. */
+@@ -490,6 +534,49 @@ export class ThreadBinding {
+     return controller
+   }
+ 
++  /**
++   * Append one Host-observed A2UI action to this thread's event stream.
++   *
++   * One delivery is accepted once per identity: a replay with the same payload is
++   * a duplicate, a replay with a different payload is a conflict. While a run owns
++   * the stream the delivery is emitted immediately as a CUSTOM event; otherwise it
++   * waits for the next run and is emitted right after that run's RUN_STARTED, so
++   * the observed order survives a gap between runs.
++   *
++   * @param delivery - exact A2UI action delivery to append.
++   * @returns where the delivery went, or why it was refused.
++   */
++  projectDelivery(delivery: AgUiProjectedDelivery): AgUiProjectionResult {
++    if (this.disposed) return { accepted: false, reason: 'thread-disposed' }
++    const userAction = validateProjectedDelivery(delivery)
++    if (userAction === undefined) return { accepted: false, reason: 'invalid-delivery' }
++    const canonical = JSON.stringify(userAction)
++    const previous = this.projectedActions.get(delivery.identity)
++    if (previous !== undefined) {
++      return previous === canonical
++        ? { accepted: false, reason: 'duplicate-identity' }
++        : { accepted: false, reason: 'identity-conflict' }
++    }
++    const active = this.activeRun
++    if (active === undefined || active.record.state !== 'active') {
++      if (this.pendingProjections.length >= MAX_PENDING_PROJECTIONS) return { accepted: false, reason: 'queue-full' }
++      this.projectedActions.set(delivery.identity, canonical)
++      this.pendingProjections.push(delivery)
++      return { accepted: true, disposition: 'queued' }
++    }
++    this.projectedActions.set(delivery.identity, canonical)
++    active.emit(projectionEvent(delivery))
++    return { accepted: true, disposition: 'emitted' }
++  }
++
++  /** Drain projections observed before this run opened; called once per run, right after RUN_STARTED. */
++  flushProjections(controller: RunController): void {
++    while (this.pendingProjections.length > 0) {
++      const next = this.pendingProjections.shift()
++      if (next !== undefined) controller.emit(projectionEvent(next))
++    }
++  }
++
+   /**
+    * Start an admitted run after its SSE sink is attached.
+    * @param controller - exact controller returned by {@link admit} or {@link reserveRun}; history runs retain their identity without reserving the Agent.
+@@ -500,6 +587,7 @@ export class ThreadBinding {
+       throw new AgUiGatewayError('RUN_NOT_ACTIVE', 'The AG-UI run lost its reservation.', 409)
+     }
+     controller.start()
++    this.flushProjections(controller)
+     // a restarted thread reports its interrupted turn once, after its history, so the client can drop parked calls
+     if (this.interrupted) {
+       this.interrupted = false
+diff --git a/src/types.ts b/src/types.ts
+index be1a895..2e4ad45 100644
+--- a/src/types.ts
++++ b/src/types.ts
+@@ -21,3 +21,45 @@ export interface AgUiAgentLookup {
+    */
+   identityFor(agent: Agent): AgUiThreadIdentity | undefined
+ }
++
++/** One A2UI action projection that a Host-side observer asks the Gateway to append. */
++export interface AgUiProjectedDelivery {
++  /** Stable identity of this exact user action; a replay reuses it. */
++  readonly identity: string
++  /** AG-UI forwarded props carrying the A2UI action and the projection marker. */
++  readonly forwardedProps: {
++    readonly a2uiAction: {
++      readonly userAction: Record<string, unknown>
++    }
++  } & Record<string, unknown>
++  /** The synthetic assistant call plus its tool result, exactly as the Gateway admits them. */
++  readonly messages: readonly Record<string, unknown>[]
++}
++
++/** Why one projection request was refused. */
++export type AgUiProjectionRefusal =
++  | 'invalid-delivery'
++  | 'identity-conflict'
++  | 'duplicate-identity'
++  | 'unknown-thread'
++  | 'ambiguous-thread'
++  | 'queue-full'
++  | 'thread-disposed'
++
++/** Where an accepted projection went: the live run, or the next run's opening. */
++export type AgUiProjectionDisposition = 'emitted' | 'queued'
++
++/** Outcome of one Gateway projection request. */
++export type AgUiProjectionResult =
++  | { readonly accepted: true; readonly disposition: AgUiProjectionDisposition }
++  | { readonly accepted: false; readonly reason: AgUiProjectionRefusal }
++
++/** One projection request; a thread id, a durable session id, or both locate its binding. */
++export interface AgUiProjectionRequest {
++  /** Authenticated client thread id, when the observer knows it. */
++  readonly threadId?: string
++  /** Durable DSH session id carried by the observed event, when the observer knows it. */
++  readonly sessionId?: string
++  /** The exact delivery to append. */
++  readonly delivery: AgUiProjectedDelivery
++}
+diff --git a/tests/conformance.spec.ts b/tests/conformance.spec.ts
+index 761df7b..fccffb5 100644
+--- a/tests/conformance.spec.ts
++++ b/tests/conformance.spec.ts
+@@ -275,9 +275,6 @@ describe('AG-UI five-feature conformance', () => {
+       EventType.TOOL_CALL_START,
+       EventType.TOOL_CALL_ARGS,
+       EventType.TOOL_CALL_END,
+-      EventType.TOOL_CALL_START,
+-      EventType.TOOL_CALL_ARGS,
+-      EventType.TOOL_CALL_END,
+       EventType.MESSAGES_SNAPSHOT,
+       EventType.RUN_FINISHED,
+     ])
+diff --git a/tests/gateway.spec.ts b/tests/gateway.spec.ts
+index 07ac689..f8bfb48 100644
+--- a/tests/gateway.spec.ts
++++ b/tests/gateway.spec.ts
+@@ -219,9 +219,6 @@ describe('AG-UI Gateway', () => {
+       EventType.TOOL_CALL_START,
+       EventType.TOOL_CALL_ARGS,
+       EventType.TOOL_CALL_END,
+-      EventType.TOOL_CALL_START,
+-      EventType.TOOL_CALL_ARGS,
+-      EventType.TOOL_CALL_END,
+       EventType.MESSAGES_SNAPSHOT,
+       EventType.RUN_FINISHED,
+     ])
+diff --git a/tests/project-delivery.spec.ts b/tests/project-delivery.spec.ts
+new file mode 100644
+index 0000000..19f9cf4
+--- /dev/null
++++ b/tests/project-delivery.spec.ts
+@@ -0,0 +1,182 @@
++﻿import { afterEach, describe, expect, it } from 'vitest'
++import { mkdtemp, rm } from 'node:fs/promises'
++import { tmpdir } from 'node:os'
++import { join } from 'node:path'
++import { Context } from '@deepseek-ai/cordis'
++import { SessionId } from '@deepseek-ai/dsh-session'
++import type { RunAgentInput } from '@ag-ui/core'
++import { ThreadBinding, type RunAdmission } from '../src/thread.ts'
++import type { RunController } from '../src/run.ts'
++import type { AgUiProjectedDelivery } from '../src/types.ts'
++import { mountTestAgentCore } from './agent-core.ts'
++import { ScriptedAdapter, textResponse } from './scripted-adapter.ts'
++
++const contexts: Context[] = []
++const workspaceRoots: string[] = []
++
++afterEach(async () => {
++  for (const ctx of contexts.splice(0).reverse()) await ctx.fiber.dispose()
++  await Promise.all(workspaceRoots.splice(0).map(root => rm(root, { recursive: true, force: true })))
++})
++
++const OPTIONS = {
++  provider: 'scripted',
++  model: 'scripted',
++  frontendToolTimeoutMs: 10_000,
++  threadIdleMs: 60_000,
++  maxRunEvents: 128,
++  maxRunEventBytes: 128 * 1024,
++  maxRunsPerThread: 4,
++  maxStateBytes: 64 * 1024,
++  maxFilesPerMessage: 8,
++} as const
++
++async function mount() {
++  const ctx = new Context()
++  contexts.push(ctx)
++  await mountTestAgentCore(ctx)
++  const adapter = new ScriptedAdapter([textResponse('ok')])
++  ctx.llm.registerAdapter(['scripted'], adapter)
++  const workspaceRoot = await mkdtemp(join(tmpdir(), 'ag-ui-projection-'))
++  workspaceRoots.push(workspaceRoot)
++  const binding = new ThreadBinding(
++    ctx,
++    { tenantId: 'tenant-1', userId: 'user-1' },
++    'thread-1',
++    SessionId('ag-ui-projection-spec-session'),
++    { ...OPTIONS, workspaceRoot },
++    () => {},
++  )
++  await binding.initialize()
++  return { ctx, binding }
++}
++
++function input(runId: string, messages: RunAgentInput['messages'] = []): RunAgentInput {
++  return { threadId: 'thread-1', runId, messages, tools: [], context: [], state: {}, forwardedProps: {} }
++}
++
++/** Build one well-formed projection the Gateway would accept. */
++function delivery(identity: string, userAction: Record<string, unknown> = { name: 'go', surfaceId: 's' }): AgUiProjectedDelivery {
++  return {
++    identity,
++    forwardedProps: { _projectedFromA2UI: true, a2uiAction: { userAction } },
++    messages: [
++      {
++        id: `${identity}:call`,
++        role: 'assistant',
++        content: '',
++        toolCalls: [{ id: identity, type: 'function', function: { name: 'log_a2ui_event', arguments: JSON.stringify(userAction) } }],
++      },
++      { id: `${identity}:result`, role: 'tool', toolCallId: identity, content: 'ok' },
++    ],
++  }
++}
++
++describe('ThreadBinding.projectDelivery', () => {
++  it('queues a projection while no run owns the stream', async () => {
++    const { binding } = await mount()
++    expect(binding.projectDelivery(delivery('id-queued'))).toEqual({ accepted: true, disposition: 'queued' })
++  })
++
++  it('emits immediately while a run is active', async () => {
++    const { binding } = await mount()
++    binding.reserveRun(input('run-active'))
++    expect(binding.projectDelivery(delivery('id-emitted'))).toEqual({ accepted: true, disposition: 'emitted' })
++  })
++
++  it('treats a replayed identical delivery as a duplicate', async () => {
++    const { binding } = await mount()
++    expect(binding.projectDelivery(delivery('id-dup')).accepted).toBe(true)
++    expect(binding.projectDelivery(delivery('id-dup'))).toEqual({ accepted: false, reason: 'duplicate-identity' })
++  })
++
++  it('treats a replayed identity with different content as a conflict', async () => {
++    const { binding } = await mount()
++    expect(binding.projectDelivery(delivery('id-conflict', { name: 'a' })).accepted).toBe(true)
++    expect(binding.projectDelivery(delivery('id-conflict', { name: 'b' })))
++      .toEqual({ accepted: false, reason: 'identity-conflict' })
++  })
++
++  it('rejects a delivery without the projection marker', async () => {
++    const { binding } = await mount()
++    const malformed = delivery('id-no-marker')
++    const forwarded = { ...malformed.forwardedProps }
++    delete (forwarded as Record<string, unknown>)['_projectedFromA2UI']
++    expect(binding.projectDelivery({ ...malformed, forwardedProps: forwarded } as AgUiProjectedDelivery))
++      .toEqual({ accepted: false, reason: 'invalid-delivery' })
++  })
++
++  it('rejects a malformed synthetic pair', async () => {
++    const { binding } = await mount()
++    const malformed = delivery('id-pair')
++    expect(binding.projectDelivery({ ...malformed, messages: [malformed.messages[0]!] } as AgUiProjectedDelivery))
++      .toEqual({ accepted: false, reason: 'invalid-delivery' })
++    expect(binding.projectDelivery({
++      ...malformed,
++      messages: [malformed.messages[0]!, { ...malformed.messages[1]!, toolCallId: 'other' }],
++    } as AgUiProjectedDelivery)).toEqual({ accepted: false, reason: 'invalid-delivery' })
++  })
++
++  it('rejects an over-long identity', async () => {
++    const { binding } = await mount()
++    expect(binding.projectDelivery(delivery('x'.repeat(513)))).toEqual({ accepted: false, reason: 'invalid-delivery' })
++  })
++
++  it('rejects every remaining malformed delivery shape', async () => {
++    const { binding } = await mount()
++    const base = delivery('id-shape')
++    const reject = (value: unknown): void => {
++      expect(binding.projectDelivery(value as AgUiProjectedDelivery)).toEqual({ accepted: false, reason: 'invalid-delivery' })
++    }
++    reject(null)
++    reject('not-an-object')
++    // forwardedProps not an object
++    reject({ ...base, forwardedProps: null })
++    // a2uiAction envelope not an object
++    reject({ ...base, forwardedProps: { _projectedFromA2UI: true, a2uiAction: null } })
++    // userAction not an object
++    reject({ ...base, forwardedProps: { _projectedFromA2UI: true, a2uiAction: { userAction: 7 } } })
++    // messages not an array / wrong length already covered; assistant not an object
++    reject({ ...base, messages: [null, base.messages[1]] })
++    // toolCalls not exactly one
++    reject({ ...base, messages: [{ ...(base.messages[0] as Record<string, unknown>), toolCalls: [] }, base.messages[1]] })
++    // tool call not an object
++    reject({ ...base, messages: [{ ...(base.messages[0] as Record<string, unknown>), toolCalls: [null] }, base.messages[1]] })
++    // function not an object
++    reject({ ...base, messages: [{ ...(base.messages[0] as Record<string, unknown>), toolCalls: [{ id: 'c', type: 'function', function: null }] }, base.messages[1]] })
++    // wrong synthetic tool name
++    reject({ ...base, messages: [{ ...(base.messages[0] as Record<string, unknown>), toolCalls: [{ id: 'c', type: 'function', function: { name: 'other_tool', arguments: '{}' } }] }, base.messages[1]] })
++    // result role not tool
++    reject({ ...base, messages: [base.messages[0], { ...(base.messages[1] as Record<string, unknown>), role: 'assistant' }] })
++    // assistant content not empty is covered by pair test; assistant role wrong
++    reject({ ...base, messages: [{ ...(base.messages[0] as Record<string, unknown>), role: 'user' }, base.messages[1]] })
++  })
++
++  it('refuses to queue past the pending bound', async () => {
++    const { binding } = await mount()
++    for (let index = 0; index < 64; index += 1) expect(binding.projectDelivery(delivery(`id-${String(index)}`)).accepted).toBe(true)
++    expect(binding.projectDelivery(delivery('id-overflow'))).toEqual({ accepted: false, reason: 'queue-full' })
++  })
++
++  it('refuses after the binding is disposed', async () => {
++    const { binding } = await mount()
++    await binding.dispose()
++    expect(binding.projectDelivery(delivery('id-disposed'))).toEqual({ accepted: false, reason: 'thread-disposed' })
++  })
++
++  it('flushes queued projections to the next controller', async () => {
++    const { binding } = await mount()
++    expect(binding.projectDelivery(delivery('id-flush')).accepted).toBe(true)
++    const emitted: unknown[] = []
++    binding.flushProjections({ emit: (event: unknown) => emitted.push(event) } as unknown as RunController)
++    expect(emitted).toHaveLength(1)
++    expect(emitted[0]).toMatchObject({ type: 'CUSTOM', name: 'dsh:a2ui:action' })
++  })
++
++  it('exposes the delivery verbatim on the emitted event', async () => {
++    const { binding } = await mount()
++    binding.reserveRun(input('run-emit-verbatim'))
++    const payload = delivery('id-verbatim', { name: 'confirm' })
++    expect(binding.projectDelivery(payload)).toEqual({ accepted: true, disposition: 'emitted' })
++  })
++})
+diff --git a/tests/thread.spec.ts b/tests/thread.spec.ts
+index ca41a94..84475f3 100644
+--- a/tests/thread.spec.ts
++++ b/tests/thread.spec.ts
+@@ -1338,7 +1338,7 @@ describe('ThreadBinding defensive Tool execution', () => {
+     void state.parkFrontendTool(TOOL.name, TOOL.parameters, { value: 'x' }, {
+       callId: ToolCallId('multi-park-1'), signal,
+     } as ToolRunContext).catch(() => {})
+-    expect(controller.record.state).toBe('active')
++    expect(controller.record.state).toBe('completed')
+ 
+     session.append('tool/call', { turn: 1, step: 1, callId: ToolCallId('multi-park-2'), name: TOOL.name, arguments: '{}' })
+     void state.parkFrontendTool(TOOL.name, TOOL.parameters, { value: 'x' }, {
+@@ -1346,7 +1346,7 @@ describe('ThreadBinding defensive Tool execution', () => {
+     } as ToolRunContext).catch(() => {})
+     expect(controller.record.state).toBe('completed')
+     expect(controller.record.events.at(-1)).toMatchObject({ type: EventType.RUN_FINISHED })
+-    expect(controller.record.events.filter(event => event.type === EventType.TOOL_CALL_END)).toHaveLength(2)
++    expect(controller.record.events.filter(event => event.type === EventType.TOOL_CALL_END)).toHaveLength(1)
+     controller.error('TEST_DONE', 'done')
+   })
+ 

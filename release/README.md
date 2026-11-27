@@ -3,14 +3,16 @@
 把 DSH 会话里由 `dsh-a2ui` 产生的 `[A2UI action]` 用户消息，投影成 AG-UI thread 上的
 CUSTOM 事件（`dsh:a2ui:action`），让外部 AG-UI 客户端可以只做状态同步、不再重复发起请求。
 
-套件包含两个组件：
+套件内容：
 
 | 文件 | 说明 |
 |---|---|
-| `dsh-ag-ui-0.1.0-r3-fixed.tgz` | `dsh-ag-ui` 的修复构建：合法 peer 规格、0.2.2 兼容（`isRoot` / `executionMode` 降级）、新增公开方法 `projectDelivery` |
+| `dsh-ag-ui-0.1.0-r3-fixed.tgz` | `dsh-ag-ui` 的修复构建，**由 `AirXsLink/dsh-ag-ui@9602957` 构建**：合法 peer 规格、0.2.2 兼容（`isRoot` / `executionMode` 降级）、新增公开方法 `projectDelivery` |
 | `dsh-a2ui-interceptor-0.0.1.tgz` | Host 旁听插件：监听 `session/event`，识别 `[A2UI action]`，调用 `agUi.projectDelivery` |
-| `install.ps1` | 一键安装（自动定位 `dsh.cmd`） |
+| `install.ps1` / `install.cmd` | 一键安装（自动定位 `dsh.cmd`；`.cmd` 用 `-ExecutionPolicy Bypass` 包装） |
 | `probe-agui-thread.mjs` | 免模型额度的端到端验证脚本 |
+| `upgrade-from-f4ad991.patch` | 从上游坏提交 `f4ad991` 升级到 `9602957` 的完整 diff（含测试与文档） |
+| `SHA256SUMS.txt` | 二进制产物与补丁的校验和 |
 
 ## 前置条件
 
@@ -20,7 +22,7 @@ CUSTOM 事件（`dsh:a2ui:action`），让外部 AG-UI 客户端可以只做状�
 - 目标 profile 里已配置可用的模型 provider（`DSH_AG_UI_PROVIDER` 必须对得上）
 - **`dsh-a2ui`**：A2UI 动作消息的来源。已装则复用；未装时脚本会明确提示，
   加 `-WithA2UI` 可从 npm 自动安装（`dsh-a2ui`，当前 0.4.0）
-- **`dsh-ag-ui`**：套件会把目标 profile 里的它替换成 r3-fixed 构建（官方 0.1.0
+- **`dsh-ag-ui`**：套件会把目标 profile 里的它替换成 `9602957` 构建（官方 0.1.0
   没有 `projectDelivery`，桥接会拿不到方法）。脚本会打印替换提示
 
 ## 安装
@@ -120,23 +122,28 @@ dsh plugin --profile web remove dsh-ag-ui
 3. `executionMode` 在 0.2.2 已移除，`startsWhileParked` 降级为串行（`(_name) => false`），删除孤儿常量 `SCHEDULING_PROBE`。
 4. 新增 `AgUiGateway.projectDelivery({ threadId?, sessionId?, delivery })` 与 `ThreadBinding.projectDelivery`：幂等（identity 去重/冲突）、活跃 run 即时 `emit`、无 run 时排队（上限 64）并在下一个 run 的 `RUN_STARTED` 之后补发。
 
-## 把修复推回 GitHub（可选）
+## 构建来源与升级补丁
 
-本套件基于 `AirXsLink/dsh-ag-ui` 的提交 `f4ad991` 修复。`r3-fixed.patch` 只改 5 个文件
-（`package.json`、`src/index.ts`、`src/thread.ts`、`src/types.ts`、`packages/dsh-ag-ui-adapter/package.json`）：
+`dsh-ag-ui-0.1.0-r3-fixed.tgz` 由 `AirXsLink/dsh-ag-ui` 的 `9602957` 构建，与仓库 `main`
+源码一致（`typecheck` / `build` 均通过，包含 12 个 `projectDelivery` 测试）。
+
+`upgrade-from-f4ad991.patch` 是 `f4ad991..9602957` 的完整 diff（12 个文件，含测试与文档）。
+仅当你需要从上游坏提交重建时才用它：
 
 ```bash
 git clone git@github.com:AirXsLink/dsh-ag-ui.git
 cd dsh-ag-ui
 git checkout f4ad991
-git apply r3-fixed.patch
-git add -A
-git commit -m "fix: use valid peer ranges, adapt DSH 0.2.2 host APIs, expose projectDelivery"
-git push
+git apply upgrade-from-f4ad991.patch
+git commit -m "upgrade to the 0.2.2-compatible build with projectDelivery"
 ```
 
-推送后别人可以直接：
+`AirXsLink/dsh-ag-ui` 的 `main` 已包含全部修复，直接安装即可：
 
 ```bash
-dsh plugin --profile web add "github:AirXsLink/dsh-ag-ui#<new-commit>"
+dsh plugin --profile web add "github:AirXsLink/dsh-ag-ui#main"
 ```
+
+## 许可
+
+MIT，见仓库根目录 `LICENSE`。

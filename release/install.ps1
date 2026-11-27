@@ -67,8 +67,7 @@ if ($SkipAgUi) {
         Write-Host '[check] dsh-ag-ui: present, kept as-is (-SkipAgUi)'
         Write-Host '        Only a build exposing projectDelivery works; the official 0.1.0 does not.'
     } else {
-        Write-Host '[check] dsh-ag-ui: missing but -SkipAgUi was passed' -ForegroundColor Yellow
-        Write-Host '        The interceptor will call a method that does not exist; install a projectDelivery build.'
+        throw 'dsh-ag-ui is missing but -SkipAgUi was passed. The interceptor would call projectDelivery on a service that cannot exist. Re-run without -SkipAgUi, or install a projectDelivery build first.'
     }
 } else {
     if ($bundles -contains 'dsh-ag-ui') {

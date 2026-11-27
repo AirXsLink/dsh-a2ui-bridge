@@ -86,12 +86,12 @@ node .\tools\probe-agui-thread.mjs
 
 | 文件 | 说明 |
 |---|---|
-| `dsh-ag-ui-0.1.0-r3-fixed.tgz` | 修复版 dsh-ag-ui（合法 peer、0.2.2 适配、`projectDelivery`） |
+| `dsh-ag-ui-0.1.0-r3-fixed.tgz` | 修复版 dsh-ag-ui（由 `AirXsLink/dsh-ag-ui@9602957` 构建） |
 | `dsh-a2ui-interceptor-0.0.1.tgz` | 本插件的打包版本 |
 | `install.cmd` / `install.ps1` | 一键安装（自动定位 `dsh.cmd`；`.cmd` 内部用 `-ExecutionPolicy Bypass`） |
 | `probe-agui-thread.mjs` | 免模型额度的端到端验证 |
-| `r3-fixed.patch` | 相对上游 `f4ad991` 的源码补丁 |
-| `SHA256SUMS.txt` | 上述 tgz 与补丁的校验和 |
+| `upgrade-from-f4ad991.patch` | 从上游坏提交 `f4ad991` 升级到 `9602957` 的完整 diff |
+| `SHA256SUMS.txt` | 上述产物的校验和 |
 
 ```cmd
 release\install.cmd
