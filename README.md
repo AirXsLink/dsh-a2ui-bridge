@@ -1,0 +1,85 @@
+# dsh-a2ui-bridge
+
+把 DSH 会话里的 A2UI 用户动作投影到 AG-UI thread 的 Host 侧旁听插件。
+
+DSH 原生渲染的 A2UI 界面在点击 `action.event` 按钮时会向会话里写入一条
+`[A2UI action]` 用户消息。本插件监听该会话事件，把它转成 AG-UI 的交付物，
+交给 Gateway 的 `projectDelivery` 写进对应 thread，外部 AG-UI 客户端因此能
+看到同一次交互，而不需要再发一次请求。
+
+## 链路
+
+```
+dsh-a2ui 点击
+  → [A2UI action] 用户消息
+  → session/event 监听
+  → buildDelivery（forwardedProps + 合成 log_a2ui_event 对）
+  → ctx.agUi.projectDelivery({ sessionId, delivery })
+  → CUSTOM dsh:a2ui:action（写进 thread 的事件流）
+```
+
+只用 `sessionId` 定位 thread：它是 Gateway 创建 thread 时的 durable 会话身份，
+旁听层不猜测 `threadId`，也不伪造身份。
+
+## 依赖
+
+- DSH 0.2.2 系列
+- 目标 profile 里已安装 `dsh-a2ui`（动作消息的来源）
+- 目标 profile 里的 `dsh-ag-ui` 必须暴露 `projectDelivery`
+  （见 `AirXsLink/dsh-ag-ui` 的 main，或离线套件里的 r3-fixed tgz）
+
+## 安装
+
+```powershell
+# 从本仓库克隆后，把 bundle 目录装进目标 profile
+dsh plugin --profile web add "<path-to-repo>\interceptor\host-bundle"
+```
+
+卸载：
+
+```powershell
+dsh plugin --profile web remove dsh-a2ui-interceptor
+```
+
+## 配置
+
+启动 profile 前设置，三个都必需（缺一个 `ag-ui` 行保持 disabled，插件不会激活）：
+
+```cmd
+set "DSH_AG_UI_PROVIDER=<目标 profile 里注册的 provider id>"
+set "DSH_AG_UI_MODEL=<model id>"
+set "DSH_AG_UI_SHARED_SECRET=<至少 16 字节>"
+```
+
+## 验证
+
+`tools/probe-agui-thread.mjs` 用两段 `sync` run（只回放历史、不驱动模型）
+建 thread，再检查投影是否在下一个 run 的 `RUN_STARTED` 之后出现：
+
+```powershell
+$env:AGUI_BASE='http://127.0.0.1:<port>'
+$env:DSH_AG_UI_SHARED_SECRET='<同一密钥>'
+$env:A2UI_INTERCEPTOR_SELFTEST_OUT="$env:TEMP\a2ui-selftest.json"
+node .\tools\probe-agui-thread.mjs
+```
+
+通过时输出 `"projections": 1` 与 `"projectionAfterRunStarted": true`。
+
+插件内置自检模式（`A2UI_INTERCEPTOR_SELFTEST=1`）：启动后轮询网关拥有的 Agent，
+推一条合成交付物并把结果写入 `A2UI_INTERCEPTOR_SELFTEST_OUT`。默认关闭。
+
+## 边界
+
+- 只投影新消息，不回溯历史（冷回放未实现）。
+- 被投影的客户端必须遵守 `_projectedFromA2UI` 标记，否则会重复发起请求。
+- `thread` 尚不存在（客户端还没发起过 run）时返回 `unknown-thread`，插件只记日志。
+- 幂等由承载消息的 `sessionId + seq` 决定；同一 identity 不同内容返回 `identity-conflict`。
+
+## 与上游的关系
+
+本仓库是**独立插件仓库**，不是 `CaiZongyuan/dsh-ag-ui` 的 fork，也不向其提交内容。
+`projectDelivery` 的实现位于 `AirXsLink/dsh-ag-ui`（fork）。
+
+## 许可
+
+与依赖项目保持一致，见下游使用条款。

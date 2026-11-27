@@ -1,0 +1,13 @@
+{
+  "name": "dsh-a2ui-interceptor",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "main": "index.js",
+  "description": "Host-side observer that projects DSH [A2UI action] user messages into AG-UI Gateway threads.",
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

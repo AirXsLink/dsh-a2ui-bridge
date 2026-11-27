@@ -1,0 +1,7 @@
+# Host-side observer: a DSH session's `[A2UI action]` user message becomes a
+# CUSTOM `dsh:a2ui:action` event on the AG-UI Gateway thread that owns it.
+# Remove the bundle to unload both the row and the listener.
+- insert:
+    - id: a2ui-interceptor
+      name: dsh-a2ui-interceptor
+      config: {}
