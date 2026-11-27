@@ -80,6 +80,23 @@ node .\tools\probe-agui-thread.mjs
 本仓库是**独立插件仓库**，不是 `CaiZongyuan/dsh-ag-ui` 的 fork，也不向其提交内容。
 `projectDelivery` 的实现位于 `AirXsLink/dsh-ag-ui`（fork）。
 
+## 离线套件（`release/`）
+
+`release/` 里是可分发的完整套件，不依赖 GitHub 构建：
+
+| 文件 | 说明 |
+|---|---|
+| `dsh-ag-ui-0.1.0-r3-fixed.tgz` | 修复版 dsh-ag-ui（合法 peer、0.2.2 适配、`projectDelivery`） |
+| `dsh-a2ui-interceptor-0.0.1.tgz` | 本插件的打包版本 |
+| `install.cmd` / `install.ps1` | 一键安装（自动定位 `dsh.cmd`；`.cmd` 内部用 `-ExecutionPolicy Bypass`） |
+| `probe-agui-thread.mjs` | 免模型额度的端到端验证 |
+| `r3-fixed.patch` | 相对上游 `f4ad991` 的源码补丁 |
+| `SHA256SUMS.txt` | 上述 tgz 与补丁的校验和 |
+
+```cmd
+release\install.cmd
+```
+
 ## 许可
 
 与依赖项目保持一致，见下游使用条款。

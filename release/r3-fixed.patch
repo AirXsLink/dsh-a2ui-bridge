@@ -1,0 +1,439 @@
+diff --git a/package.json b/package.json
+index 4faf9fd..50b1c5f 100644
+--- a/package.json
++++ b/package.json
+@@ -92,22 +92,22 @@
+   },
+   "peerDependencies": {
+     "@ag-ui/client": "~0.0.59",
+-    "@deepseek-ai/cordis": ">=4.0.5<5.0.0",
+-    "@deepseek-ai/dsh-agent": "",
+-    "@deepseek-ai/dsh-home-paths": ">=0.2.1-rc.2<0,3.0",
+-    "@deepseek-ai/dsh-host-webserver": ">=0.2.1-rc.2<0,3.0",
+-    "@deepseek-ai/dsh-llm": ">=0.2.1-rc.2<0,3.0",
+-    "@deepseek-ai/dsh-session": ">=0.2.1-rc.2<0,3.0",
+-    "@deepseek-ai/dsh-session-persistence": ">=0.2.1-rc.2<0,3.0",
+-    "@deepseek-ai/dsh-tools": ">=0.2.1-rc.2<0,3.0",
+-    "@deepseek-ai/dsh-util-values": ">=0.2.1-rc.2<0,3.0",
+-    "@deepseek-ai/dsh-attachment": ">=0.2.1-rc.2<0,3.0",
+-    "@deepseek-ai/dsh-client-file-upload": ">=0.2.1-rc.2<0,3.0",
+-    "@deepseek-ai/dsh-fs": ">=0.2.1-rc.2<0,3.0",
+-    "@deepseek-ai/dsh-tool-present": ">=0.2.1-rc.2<0,3.0",
+-    "@deepseek-ai/dsh-agent-preset-registry": ">=0.2.1-rc.2<0,3.0",
+-    "@deepseek-ai/dsh-user-approval": ">=0.2.1-rc.2<0,3.0",
+-    "@deepseek-ai/dsh-user-questions": ">=0.2.1-rc.2<0,3.0"
++    "@deepseek-ai/cordis": ">=4.0.5 <5.0.0-0",
++    "@deepseek-ai/dsh-agent": ">=0.2.1-rc.2 <0.3.0-0",
++    "@deepseek-ai/dsh-home-paths": ">=0.2.1-rc.2 <0.3.0-0",
++    "@deepseek-ai/dsh-host-webserver": ">=0.2.1-rc.2 <0.3.0-0",
++    "@deepseek-ai/dsh-llm": ">=0.2.1-rc.2 <0.3.0-0",
++    "@deepseek-ai/dsh-session": ">=0.2.1-rc.2 <0.3.0-0",
++    "@deepseek-ai/dsh-session-persistence": ">=0.2.1-rc.2 <0.3.0-0",
++    "@deepseek-ai/dsh-tools": ">=0.2.1-rc.2 <0.3.0-0",
++    "@deepseek-ai/dsh-util-values": ">=0.2.1-rc.2 <0.3.0-0",
++    "@deepseek-ai/dsh-attachment": ">=0.2.1-rc.2 <0.3.0-0",
++    "@deepseek-ai/dsh-client-file-upload": ">=0.2.1-rc.2 <0.3.0-0",
++    "@deepseek-ai/dsh-fs": ">=0.2.1-rc.2 <0.3.0-0",
++    "@deepseek-ai/dsh-tool-present": ">=0.2.1-rc.2 <0.3.0-0",
++    "@deepseek-ai/dsh-agent-preset-registry": ">=0.2.1-rc.2 <0.3.0-0",
++    "@deepseek-ai/dsh-user-approval": ">=0.2.1-rc.2 <0.3.0-0",
++    "@deepseek-ai/dsh-user-questions": ">=0.2.1-rc.2 <0.3.0-0"
+   },
+   "peerDependenciesMeta": {
+     "@ag-ui/client": {
+@@ -138,23 +138,23 @@
+   "devDependencies": {
+     "@ag-ui/a2ui-middleware": "0.0.10",
+     "@ag-ui/client": "~0.0.59",
+-    "@deepseek-ai/cordis": ">=4.0.5<5.0.0",
++    "@deepseek-ai/cordis": ">=4.0.5 <5.0.0-0",
+     "@deepseek-ai/cordis-plugin-include": "1.0.10",
+     "@deepseek-ai/cordis-plugin-loader": "1.0.6",
+-    "@deepseek-ai/dsh-agent": ">=0.2.1-rc.2<0,3.0",
+-    "@deepseek-ai/dsh-agent-loop": ">=0.2.1-rc.2<0,3.0",
+-    "@deepseek-ai/dsh-agent-loop-testkit": ">=0.2.1-rc.2<0,3.0",
+-    "@deepseek-ai/dsh-agent-preset-registry": ">=0.2.1-rc.2<0,3.0",
+-    "@deepseek-ai/dsh-home-paths": ">=0.2.1-rc.2<0,3.0",
+-    "@deepseek-ai/dsh-host-webserver": ">=0.2.1-rc.2<0,3.0",
+-    "@deepseek-ai/dsh-llm": ">=0.2.1-rc.2<0,3.0",
+-    "@deepseek-ai/dsh-session": ">=0.2.1-rc.2<0,3.0",
+-    "@deepseek-ai/dsh-session-persistence": ">=0.2.1-rc.2<0,3.0",
+-    "@deepseek-ai/dsh-session-persistence-jsonl": ">=0.2.1-rc.2<0,3.0",
+-    "@deepseek-ai/dsh-session-projection": ">=0.2.1-rc.2<0,3.0",
+-    "@deepseek-ai/dsh-system-prompt": ">=0.2.1-rc.2<0,3.0",
+-    "@deepseek-ai/dsh-tools": ">=0.2.1-rc.2<0,3.0",
+-    "@deepseek-ai/dsh-util-values": ">=0.2.1-rc.2<0,3.0",
++    "@deepseek-ai/dsh-agent": ">=0.2.1-rc.2 <0.3.0-0",
++    "@deepseek-ai/dsh-agent-loop": ">=0.2.1-rc.2 <0.3.0-0",
++    "@deepseek-ai/dsh-agent-loop-testkit": ">=0.2.1-rc.2 <0.3.0-0",
++    "@deepseek-ai/dsh-agent-preset-registry": ">=0.2.1-rc.2 <0.3.0-0",
++    "@deepseek-ai/dsh-home-paths": ">=0.2.1-rc.2 <0.3.0-0",
++    "@deepseek-ai/dsh-host-webserver": ">=0.2.1-rc.2 <0.3.0-0",
++    "@deepseek-ai/dsh-llm": ">=0.2.1-rc.2 <0.3.0-0",
++    "@deepseek-ai/dsh-session": ">=0.2.1-rc.2 <0.3.0-0",
++    "@deepseek-ai/dsh-session-persistence": ">=0.2.1-rc.2 <0.3.0-0",
++    "@deepseek-ai/dsh-session-persistence-jsonl": ">=0.2.1-rc.2 <0.3.0-0",
++    "@deepseek-ai/dsh-session-projection": ">=0.2.1-rc.2 <0.3.0-0",
++    "@deepseek-ai/dsh-system-prompt": ">=0.2.1-rc.2 <0.3.0-0",
++    "@deepseek-ai/dsh-tools": ">=0.2.1-rc.2 <0.3.0-0",
++    "@deepseek-ai/dsh-util-values": ">=0.2.1-rc.2 <0.3.0-0",
+     "@types/node": "24.13.4",
+     "@vitest/coverage-v8": "4.1.11",
+     "oxlint": "1.82.0",
+@@ -164,17 +164,17 @@
+     "tsdown": "0.23.0",
+     "typescript": "6.0.3",
+     "vitest": "4.1.11",
+-    "@deepseek-ai/dsh-client-file-upload": ">=0.2.1-rc.2<0,3.0",
+-    "@deepseek-ai/dsh-attachment-local": ">=0.2.1-rc.2<0,3.0",
+-    "@deepseek-ai/dsh-client-connection": ">=0.2.1-rc.2<0,3.0",
+-    "@deepseek-ai/dsh-commands": ">=0.2.1-rc.2<0,3.0",
+-    "@deepseek-ai/dsh-attachment": ">=0.2.1-rc.2<0,3.0",
+-    "@deepseek-ai/dsh-fs": ">=0.2.1-rc.2<0,3.0",
+-    "@deepseek-ai/dsh-tool-present": ">=0.2.1-rc.2<0,3.0",
+-    "@deepseek-ai/dsh-fs-local": ">=0.2.1-rc.2<0,3.0",
+-    "@deepseek-ai/dsh-tool-ask-user": ">=0.2.1-rc.2<0,3.0",
+-    "@deepseek-ai/dsh-user-approval": ">=0.2.1-rc.2<0,3.0",
+-    "@deepseek-ai/dsh-user-questions": ">=0.2.1-rc.2<0,3.0",
+-    "@deepseek-ai/dsh-working-directory": ">=0.2.1-rc.2<0,3.0"
++    "@deepseek-ai/dsh-client-file-upload": ">=0.2.1-rc.2 <0.3.0-0",
++    "@deepseek-ai/dsh-attachment-local": ">=0.2.1-rc.2 <0.3.0-0",
++    "@deepseek-ai/dsh-client-connection": ">=0.2.1-rc.2 <0.3.0-0",
++    "@deepseek-ai/dsh-commands": ">=0.2.1-rc.2 <0.3.0-0",
++    "@deepseek-ai/dsh-attachment": ">=0.2.1-rc.2 <0.3.0-0",
++    "@deepseek-ai/dsh-fs": ">=0.2.1-rc.2 <0.3.0-0",
++    "@deepseek-ai/dsh-tool-present": ">=0.2.1-rc.2 <0.3.0-0",
++    "@deepseek-ai/dsh-fs-local": ">=0.2.1-rc.2 <0.3.0-0",
++    "@deepseek-ai/dsh-tool-ask-user": ">=0.2.1-rc.2 <0.3.0-0",
++    "@deepseek-ai/dsh-user-approval": ">=0.2.1-rc.2 <0.3.0-0",
++    "@deepseek-ai/dsh-user-questions": ">=0.2.1-rc.2 <0.3.0-0",
++    "@deepseek-ai/dsh-working-directory": ">=0.2.1-rc.2 <0.3.0-0"
+   }
+ }
+diff --git a/packages/dsh-ag-ui-adapter/package.json b/packages/dsh-ag-ui-adapter/package.json
+index 2a09353..f6cb6db 100644
+--- a/packages/dsh-ag-ui-adapter/package.json
++++ b/packages/dsh-ag-ui-adapter/package.json
+@@ -72,22 +72,22 @@
+   },
+   "peerDependencies": {
+     "@ag-ui/client": "~0.0.59",
+-    "@deepseek-ai/cordis": "4.0.5",
+-    "@deepseek-ai/dsh-host-webserver": "0.2.1-rc.2",
++    "@deepseek-ai/cordis": ">=4.0.5 <5.0.0-0",
++    "@deepseek-ai/dsh-host-webserver": ">=0.2.1-rc.2 <0.3.0-0",
+     "dsh-ag-ui": "^0.1.0"
+   },
+   "devDependencies": {
+     "@ag-ui/client": "0.0.59",
+     "@ag-ui/core": "0.0.59",
+-    "@deepseek-ai/cordis": "4.0.5",
+-    "@deepseek-ai/dsh-agent": "0.2.1-rc.2",
+-    "@deepseek-ai/dsh-agent-loop": "0.2.1-rc.2",
+-    "@deepseek-ai/dsh-host-webserver": "0.2.1-rc.2",
+-    "@deepseek-ai/dsh-llm": "0.2.1-rc.2",
+-    "@deepseek-ai/dsh-session": "0.2.1-rc.2",
+-    "@deepseek-ai/dsh-session-projection": "0.2.1-rc.2",
+-    "@deepseek-ai/dsh-system-prompt": "0.2.1-rc.2",
+-    "@deepseek-ai/dsh-tools": "0.2.1-rc.2",
++    "@deepseek-ai/cordis": ">=4.0.5 <5.0.0-0",
++    "@deepseek-ai/dsh-agent": ">=0.2.1-rc.2 <0.3.0-0",
++    "@deepseek-ai/dsh-agent-loop": ">=0.2.1-rc.2 <0.3.0-0",
++    "@deepseek-ai/dsh-host-webserver": ">=0.2.1-rc.2 <0.3.0-0",
++    "@deepseek-ai/dsh-llm": ">=0.2.1-rc.2 <0.3.0-0",
++    "@deepseek-ai/dsh-session": ">=0.2.1-rc.2 <0.3.0-0",
++    "@deepseek-ai/dsh-session-projection": ">=0.2.1-rc.2 <0.3.0-0",
++    "@deepseek-ai/dsh-system-prompt": ">=0.2.1-rc.2 <0.3.0-0",
++    "@deepseek-ai/dsh-tools": ">=0.2.1-rc.2 <0.3.0-0",
+     "@types/node": "24.13.4",
+     "@vitest/coverage-v8": "4.1.11",
+     "dsh-ag-ui": "workspace:*",
+diff --git a/src/index.ts b/src/index.ts
+index eeb79d7..4761f3f 100644
+--- a/src/index.ts
++++ b/src/index.ts
+@@ -20,9 +20,9 @@ import { agentPresetsOf } from './presets.ts'
+ import { replayRun } from './run.ts'
+ import { durableSessionId } from './session-id.ts'
+ import { ThreadBinding, type RunAdmission, type ThreadOptions } from './thread.ts'
+-import type { AgUiAgentLookup, AgUiPrincipal, AgUiThreadIdentity } from './types.ts'
++import type { AgUiAgentLookup, AgUiPrincipal, AgUiProjectionRequest, AgUiProjectionResult, AgUiThreadIdentity } from './types.ts'
+ 
+-export type { AgUiAgentLookup, AgUiPrincipal, AgUiThreadIdentity } from './types.ts'
++export type { AgUiAgentLookup, AgUiPrincipal, AgUiProjectionRequest, AgUiProjectionResult, AgUiProjectionRefusal, AgUiProjectedDelivery, AgUiThreadIdentity } from './types.ts'
+ export { AgUiGatewayError } from './errors.ts'
+ export { TOOL_VIEW_NAME } from './tool-view.ts'
+ export type { ToolViewEnvelope, ToolViewPhase } from './tool-view.ts'
+@@ -230,6 +230,37 @@ export class AgUiGateway extends Service implements AgUiAgentLookup {
+     return binding?.liveAgent === agent ? binding.identity : undefined
+   }
+ 
++  /**
++   * Project one Host-observed A2UI action into an existing Gateway-owned thread.
++   *
++   * The Gateway owns every thread → Agent binding, so an observer that is not a
++   * Gateway client locates the binding by its authenticated thread id or by the
++   * durable DSH session id carried on the observed event. A thread no client has
++   * opened yet is reported as unknown: opening it here would mint an Agent the
++   * observer cannot drive. A binding still being created reads the same way; the
++   * observer may retry once the client's first run is admitted.
++   *
++   * @param request - binding locator and the exact delivery to append.
++   * @returns where the delivery went, or why it was refused.
++   */
++  projectDelivery(request: AgUiProjectionRequest): AgUiProjectionResult {
++    const { threadId, sessionId } = request
++    if ((threadId === undefined && sessionId === undefined)
++      || (threadId !== undefined && threadId === '')
++      || (sessionId !== undefined && sessionId === '')) {
++      return { accepted: false, reason: 'unknown-thread' }
++    }
++    let match: ThreadBinding | undefined
++    for (const binding of this.bindings.values()) {
++      if (threadId !== undefined && binding.identity.threadId !== threadId) continue
++      if (sessionId !== undefined && String(binding.sessionId) !== sessionId) continue
++      if (match !== undefined) return { accepted: false, reason: 'ambiguous-thread' }
++      match = binding
++    }
++    if (match === undefined) return { accepted: false, reason: 'unknown-thread' }
++    return match.projectDelivery(request.delivery)
++  }
++
+   private async handle(request: IncomingMessage, response: ServerResponse): Promise<void> {
+     try {
+       if (request.method !== 'POST') {
+diff --git a/src/thread.ts b/src/thread.ts
+index effef86..3819d49 100644
+--- a/src/thread.ts
++++ b/src/thread.ts
+@@ -6,6 +6,7 @@ import { mkdir, realpath } from 'node:fs/promises'
+ import { join } from 'node:path'
+ import {
+   EventType,
++  type CustomEvent,
+   type InputContent,
+   type RunAgentInput,
+   type Tool as AgUiTool,
+@@ -20,7 +21,7 @@ import type {
+   AttachmentAdmissionPart,
+   FileAttachmentRef,
+ } from '@deepseek-ai/dsh-attachment'
+-import { createUserMessage, errorChain, freezeMessage, MessageId, ToolCallId, type UserMessage, type ContextFormed } from '@deepseek-ai/dsh-llm'
++import { createUserMessage, errorChain, freezeMessage, MessageId, type UserMessage, type ContextFormed } from '@deepseek-ai/dsh-llm'
+ import { SessionId, type SessionEvent } from '@deepseek-ai/dsh-session'
+ import { SessionPersistenceNotFoundError } from '@deepseek-ai/dsh-session-persistence'
+ import type {} from '@deepseek-ai/dsh-session-projection'
+@@ -43,7 +44,7 @@ import { agentPresetsOf, sessionPresetOf } from './presets.ts'
+ import { PendingInterrupts, type PreparedResume } from './interrupts.ts'
+ import { RunController, type RunRecord } from './run.ts'
+ import type { ToolPresenter } from './tool-view.ts'
+-import type { AgUiPrincipal, AgUiThreadIdentity } from './types.ts'
++import type { AgUiPrincipal, AgUiProjectedDelivery, AgUiProjectionResult, AgUiThreadIdentity } from './types.ts'
+ 
+ declare module '@deepseek-ai/dsh-llm' {
+   interface MessageSourceMap {
+@@ -62,12 +63,12 @@ const A2UI_RENDERED_RESULT = JSON.stringify({ status: 'rendered' })
+ const FRONTEND_TOOL_NAME = /^[A-Za-z_][A-Za-z0-9_-]{0,63}$/
+ const IMAGE_MEDIA_TYPES = new Set<string>(['image/png', 'image/jpeg', 'image/webp', 'image/gif'])
+ 
+-/** Fixed identity for registry scheduling probes that never dispatch. */
+-const SCHEDULING_PROBE = {
+-  callId: ToolCallId('ag-ui-scheduling-probe'),
+-  arguments: {},
+-  signal: new AbortController().signal,
+-}
++/** CUSTOM event name carrying one projected A2UI action. */
++export const A2UI_PROJECTION_EVENT_NAME = 'dsh:a2ui:action'
++/** Marker that keeps a projected action from being re-consumed as fresh input. */
++const A2UI_PROJECTION_MARKER = '_projectedFromA2UI'
++/** Bound on projections waiting for the next run. */
++const MAX_PENDING_PROJECTIONS = 64
+ 
+ /** Runtime limits and model route resolved from Gateway config. */
+ export interface ThreadOptions {
+@@ -142,6 +143,39 @@ interface WorkspaceRegistryLike {
+   create(path: string, title?: string): Promise<unknown>
+ }
+ 
++/** Validate one delivered projection and return its user action, or undefined when malformed. */
++function validateProjectedDelivery(delivery: unknown): Record<string, unknown> | undefined {
++  if (delivery === null || typeof delivery !== 'object') return undefined
++  const record = delivery as Record<string, unknown>
++  const identity = record['identity']
++  if (typeof identity !== 'string' || identity === '' || identity.length > 512) return undefined
++  const props = record['forwardedProps']
++  if (props === null || typeof props !== 'object') return undefined
++  const forwarded = props as Record<string, unknown>
++  if (forwarded[A2UI_PROJECTION_MARKER] !== true) return undefined
++  const envelope = forwarded['a2uiAction']
++  if (envelope === null || typeof envelope !== 'object') return undefined
++  const userAction = (envelope as Record<string, unknown>)['userAction']
++  if (userAction === null || typeof userAction !== 'object' || Array.isArray(userAction)) return undefined
++  const messages = record['messages']
++  if (!Array.isArray(messages) || messages.length !== 2) return undefined
++  const assistant = messages[0] as Record<string, unknown> | undefined
++  const result = messages[1] as Record<string, unknown> | undefined
++  if (assistant === undefined || result === undefined) return undefined
++  const toolCalls = assistant['toolCalls']
++  if (assistant['role'] !== 'assistant' || assistant['content'] !== '' || !Array.isArray(toolCalls) || toolCalls.length !== 1) return undefined
++  const call = toolCalls[0] as Record<string, unknown> | undefined
++  const fn: unknown = call?.['function']
++  if (fn === null || typeof fn !== 'object' || (fn as Record<string, unknown>)['name'] !== 'log_a2ui_event') return undefined
++  if (result['role'] !== 'tool' || result['toolCallId'] !== call?.['id']) return undefined
++  return userAction as Record<string, unknown>
++}
++
++/** Wrap one projection as the CUSTOM event clients receive. */
++function projectionEvent(delivery: AgUiProjectedDelivery): CustomEvent {
++  return { type: EventType.CUSTOM, name: A2UI_PROJECTION_EVENT_NAME, value: delivery }
++}
++
+ /** One authenticated process-local AG-UI thread and its owned DSH Agent. */
+ export class ThreadBinding {
+   /** Deterministic durable DSH session identity, derived from the authenticated thread tuple. */
+@@ -155,9 +189,12 @@ export class ThreadBinding {
+     resolve: (name) => this.ctx.tools.get(name, this.liveAgent),
+     isFrontendTool: (name) => this.frontendTools.has(name),
+   }
+-  /** Whether an announced Tool would still start while a parked call holds the pool. */
+-  private readonly startsWhileParked = (name: string): boolean =>
+-    false
++  /**
++   * Whether an announced Tool would still start while a parked call holds the pool.
++   * DSH 0.2.2 removed `ToolRuntime.executionMode`, so scheduling degrades to serial:
++   * nothing is assumed to start while a parked call owns the pool.
++   */
++  private readonly startsWhileParked = (_name: string): boolean => false
+ 
+   private handle: AgentHandle | undefined
+   private agent: Agent | undefined
+@@ -180,6 +217,10 @@ export class ThreadBinding {
+   private readonly userMessageIds = new Map<string, string>()
+   private sharedStateActive = false
+   private stateToolDispose: (() => void) | undefined
++  /** Identity → canonical user-action JSON, so one delivery is appended once. */
++  private readonly projectedActions = new Map<string, string>()
++  /** Deliveries observed while no run owned the stream; drained at the next run start. */
++  private readonly pendingProjections: AgUiProjectedDelivery[] = []
+ 
+   constructor(
+     private readonly ctx: Context,
+@@ -306,7 +347,12 @@ export class ThreadBinding {
+ 
+   private ownsHumanTurn(agent: Agent): boolean {
+     return !this.disposed && this.nativeTurn !== undefined && this.ctx.agents.get(agent.id) === agent
+-      && this.ctx.agents.list().some((candidate)=>candidate.id===agent.id && isRoot(candidate))
++      && this.ctx.agents.list().some((candidate) => candidate.id === agent.id && this.isRoot(candidate))
++  }
++
++  /** Whether an Agent is a chain root; a subagent carries a parent session in its header. */
++  private isRoot(agent: Agent): boolean {
++    return agent.session.header.parentSession === undefined
+   }
+ 
+   /** Compose the agent from its preset; a thread resumes the composition its own log recorded. */
+@@ -490,6 +536,48 @@ export class ThreadBinding {
+     return controller
+   }
+ 
++  /**
++   * Append one Host-observed A2UI action to this thread's event stream.
++   *
++   * One delivery is accepted once per identity: a replay with the same payload is
++   * a duplicate, a replay with a different payload is a conflict. While a run owns
++   * the stream the delivery is emitted immediately as a CUSTOM event; otherwise it
++   * waits for the next run and is emitted right after that run's RUN_STARTED, so
++   * the observed order survives a gap between runs.
++   *
++   * @param delivery - exact A2UI action delivery to append.
++   * @returns where the delivery went, or why it was refused.
++   */
++  projectDelivery(delivery: AgUiProjectedDelivery): AgUiProjectionResult {
++    if (this.disposed) return { accepted: false, reason: 'thread-disposed' }
++    const userAction = validateProjectedDelivery(delivery)
++    if (userAction === undefined) return { accepted: false, reason: 'invalid-delivery' }
++    const canonical = JSON.stringify(userAction)
++    const previous = this.projectedActions.get(delivery.identity)
++    if (previous !== undefined) {
++      return previous === canonical
++        ? { accepted: false, reason: 'duplicate-identity' }
++        : { accepted: false, reason: 'identity-conflict' }
++    }
++    const active = this.activeRun
++    if (active === undefined || active.record.state !== 'active') {
++      if (this.pendingProjections.length >= MAX_PENDING_PROJECTIONS) return { accepted: false, reason: 'queue-full' }
++      this.projectedActions.set(delivery.identity, canonical)
++      this.pendingProjections.push(delivery)
++      return { accepted: true, disposition: 'queued' }
++    }
++    this.projectedActions.set(delivery.identity, canonical)
++    active.emit(projectionEvent(delivery))
++    return { accepted: true, disposition: 'emitted' }
++  }
++
++  /** Drain projections observed before this run opened; called once per run, right after RUN_STARTED. */
++  private flushProjections(controller: RunController): void {
++    while (this.pendingProjections.length > 0) {
++      controller.emit(projectionEvent(this.pendingProjections.shift() as AgUiProjectedDelivery))
++    }
++  }
++
+   /**
+    * Start an admitted run after its SSE sink is attached.
+    * @param controller - exact controller returned by {@link admit} or {@link reserveRun}; history runs retain their identity without reserving the Agent.
+@@ -500,6 +588,7 @@ export class ThreadBinding {
+       throw new AgUiGatewayError('RUN_NOT_ACTIVE', 'The AG-UI run lost its reservation.', 409)
+     }
+     controller.start()
++    this.flushProjections(controller)
+     // a restarted thread reports its interrupted turn once, after its history, so the client can drop parked calls
+     if (this.interrupted) {
+       this.interrupted = false
+diff --git a/src/types.ts b/src/types.ts
+index be1a895..999e77e 100644
+--- a/src/types.ts
++++ b/src/types.ts
+@@ -21,3 +21,43 @@ export interface AgUiAgentLookup {
+    */
+   identityFor(agent: Agent): AgUiThreadIdentity | undefined
+ }
++
++/** One A2UI action projection that a Host-side observer asks the Gateway to append. */
++export interface AgUiProjectedDelivery {
++  /** Stable identity of this exact user action; a replay reuses it. */
++  readonly identity: string
++  /** AG-UI forwarded props carrying the A2UI action and the projection marker. */
++  readonly forwardedProps: {
++    readonly a2uiAction: { readonly userAction: Record<string, unknown> }
++  } & Record<string, unknown>
++  /** The synthetic assistant call plus its tool result, exactly as the Gateway admits them. */
++  readonly messages: readonly Record<string, unknown>[]
++}
++
++/** Why one projection request was refused. */
++export type AgUiProjectionRefusal =
++  | 'invalid-delivery'
++  | 'identity-conflict'
++  | 'duplicate-identity'
++  | 'unknown-thread'
++  | 'ambiguous-thread'
++  | 'queue-full'
++  | 'thread-disposed'
++
++/** Where an accepted projection went: the live run, or the next run's opening. */
++export type AgUiProjectionDisposition = 'emitted' | 'queued'
++
++/** Outcome of one Gateway projection request. */
++export type AgUiProjectionResult =
++  | { readonly accepted: true, readonly disposition: AgUiProjectionDisposition }
++  | { readonly accepted: false, readonly reason: AgUiProjectionRefusal }
++
++/** One projection request; a thread id, a durable session id, or both locate its binding. */
++export interface AgUiProjectionRequest {
++  /** Authenticated client thread id, when the observer knows it. */
++  readonly threadId?: string
++  /** Durable DSH session id carried by the observed event, when the observer knows it. */
++  readonly sessionId?: string
++  /** The exact delivery to append. */
++  readonly delivery: AgUiProjectedDelivery
++}
