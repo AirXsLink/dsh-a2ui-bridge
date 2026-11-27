@@ -18,6 +18,10 @@ CUSTOM 事件（`dsh:a2ui:action`），让外部 AG-UI 客户端可以只做状�
 - Node.js `^22.19.0 || >=24.0.0`
 - 目标 profile 已存在（默认 `web`）
 - 目标 profile 里已配置可用的模型 provider（`DSH_AG_UI_PROVIDER` 必须对得上）
+- **`dsh-a2ui`**：A2UI 动作消息的来源。已装则复用；未装时脚本会明确提示，
+  加 `-WithA2UI` 可从 npm 自动安装（`dsh-a2ui`，当前 0.4.0）
+- **`dsh-ag-ui`**：套件会把目标 profile 里的它替换成 r3-fixed 构建（官方 0.1.0
+  没有 `projectDelivery`，桥接会拿不到方法）。脚本会打印替换提示
 
 ## 安装
 
@@ -26,6 +30,8 @@ CUSTOM 事件（`dsh:a2ui:action`），让外部 AG-UI 客户端可以只做状�
 powershell -ExecutionPolicy Bypass -File .\install.ps1
 # 或指定 profile
 powershell -ExecutionPolicy Bypass -File .\install.ps1 -Profile web
+# 目标 profile 还没有 dsh-a2ui 时，顺带从 npm 装上
+powershell -ExecutionPolicy Bypass -File .\install.ps1 -WithA2UI
 ```
 
 如果 PowerShell 执行策略禁止脚本（默认 Restricted），直接双击或运行 `install.cmd`，
@@ -34,7 +40,19 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1 -Profile web
 ```cmd
 install.cmd
 install.cmd -Profile web
+install.cmd -WithA2UI
 ```
+
+脚本会先检测目标 profile 已有的 bundles：
+
+| 检测结果 | 行为 |
+|---|---|
+| `dsh-a2ui` 已装 | 复用，不动它 |
+| `dsh-a2ui` 未装 + `-WithA2UI` | 从 npm 安装 `dsh-a2ui` |
+| `dsh-a2ui` 未装 | 明确警告「桥接能装但收不到动作」，给出安装命令 |
+| `dsh-ag-ui` 已装 | 替换为 r3-fixed，并打印原因 |
+| `dsh-ag-ui` 未装 | 安装 r3-fixed |
+| `-SkipAgUi` | 不碰 `dsh-ag-ui`（仅当已装的是带 `projectDelivery` 的版本时才该用） |
 
 手动安装等价于：
 
