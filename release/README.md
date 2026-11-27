@@ -124,10 +124,12 @@ dsh plugin --profile web remove dsh-ag-ui
 
 ## 构建来源与升级补丁
 
-`dsh-ag-ui-0.1.0-r3-fixed.tgz` 由 `AirXsLink/dsh-ag-ui` 的 `9602957` 构建，与仓库 `main`
+`dsh-ag-ui-0.1.0-r3-fixed.tgz` 由 `AirXsLink/dsh-ag-ui` 的 `96e102c` 构建，与仓库 `main`
 源码一致（`typecheck` / `build` 均通过，包含 12 个 `projectDelivery` 测试）。
+包的 `author` / `license` 保留上游归属（Cai Zongyuan / MIT），`repository` / `bugs` /
+`homepage` 指向本 fork。
 
-`upgrade-from-f4ad991.patch` 是 `f4ad991..9602957` 的完整 diff（12 个文件，含测试与文档）。
+`upgrade-from-f4ad991.patch` 是 `f4ad991..96e102c` 的完整 diff（12 个文件，含测试与文档）。
 仅当你需要从上游坏提交重建时才用它：
 
 ```bash

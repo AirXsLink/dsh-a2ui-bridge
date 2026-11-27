@@ -53,14 +53,14 @@ set "DSH_AG_UI_SHARED_SECRET=<至少 16 字节>"
 
 ## 验证
 
-`tools/probe-agui-thread.mjs` 用两段 `sync` run（只回放历史、不驱动模型）
+`release/probe-agui-thread.mjs` 用两段 `sync` run（只回放历史、不驱动模型）
 建 thread，再检查投影是否在下一个 run 的 `RUN_STARTED` 之后出现：
 
 ```powershell
 $env:AGUI_BASE='http://127.0.0.1:<port>'
 $env:DSH_AG_UI_SHARED_SECRET='<同一密钥>'
 $env:A2UI_INTERCEPTOR_SELFTEST_OUT="$env:TEMP\a2ui-selftest.json"
-node .\tools\probe-agui-thread.mjs
+node .\release\probe-agui-thread.mjs
 ```
 
 通过时输出 `"projections": 1` 与 `"projectionAfterRunStarted": true`。
@@ -90,7 +90,7 @@ node .\tools\probe-agui-thread.mjs
 | `dsh-a2ui-interceptor-0.0.1.tgz` | 本插件的打包版本 |
 | `install.cmd` / `install.ps1` | 一键安装（自动定位 `dsh.cmd`；`.cmd` 内部用 `-ExecutionPolicy Bypass`） |
 | `probe-agui-thread.mjs` | 免模型额度的端到端验证 |
-| `upgrade-from-f4ad991.patch` | 从上游坏提交 `f4ad991` 升级到 `9602957` 的完整 diff |
+| `upgrade-from-f4ad991.patch` | 从上游坏提交 `f4ad991` 升级到 `96e102c` 的完整 diff |
 | `SHA256SUMS.txt` | 上述产物的校验和 |
 
 ```cmd

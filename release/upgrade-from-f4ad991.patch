@@ -64,9 +64,25 @@ index 32c81f9..ff366ac 100644
  ## Model Experience
  
 diff --git a/package.json b/package.json
-index 4faf9fd..50b1c5f 100644
+index 4faf9fd..254effc 100644
 --- a/package.json
 +++ b/package.json
+@@ -61,12 +61,12 @@
+   },
+   "repository": {
+     "type": "git",
+-    "url": "git+https://github.com/CaiZongyuan/dsh-ag-ui.git"
++    "url": "git+https://github.com/AirXsLink/dsh-ag-ui.git"
+   },
+   "bugs": {
+-    "url": "https://github.com/CaiZongyuan/dsh-ag-ui/issues"
++    "url": "https://github.com/AirXsLink/dsh-ag-ui/issues"
+   },
+-  "homepage": "https://github.com/CaiZongyuan/dsh-ag-ui#readme",
++  "homepage": "https://github.com/AirXsLink/dsh-ag-ui#readme",
+   "dsh": {
+     "bundle": {
+       "patch": "./cordis.patch.yml"
 @@ -92,22 +92,22 @@
    },
    "peerDependencies": {
