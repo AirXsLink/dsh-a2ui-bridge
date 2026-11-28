@@ -1,14 +1,22 @@
 /**
  * Host-side observer bundle.
  *
- * Listens to DSH session events at the profile root, recognizes the
- * `[A2UI action]` user message that dsh-a2ui queues, and hands the pure
- * pipeline's delivery to the AG-UI Gateway:
+ * Tails each live DSH Agent session log, recognizes the `[A2UI action]` user
+ * message that dsh-a2ui queues, and hands the pure pipeline's delivery to the
+ * AG-UI Gateway:
  *
- *   session/event (user/message) → buildDelivery → agUi.projectDelivery({ sessionId, delivery })
+ *   session log (user/message) → buildDelivery → agUi.projectDelivery({ sessionId, delivery })
  *
  * The Gateway owns the thread↔Agent binding, so the observer locates it by the
  * durable DSH session id carried by the event — never by guessing a thread id.
+ *
+ * Why tailing instead of `ctx.on('session/event')`: that event is Agent-scoped,
+ * and a listener registered on the root profile context never receives it. The
+ * poller keeps one cursor per session; the first sight of a session scans its
+ * retained log from the beginning, because an action message can land between
+ * the binding creation and the first poll. Projection is idempotent, so a
+ * replayed delivery is refused as `duplicate-identity` instead of being sent
+ * twice.
  *
  * This bundle also carries a self-test mode used by `tools/probe-agui-thread.mjs`:
  * with `A2UI_INTERCEPTOR_SELFTEST=1` it polls for a Gateway-owned Agent, pushes one
@@ -101,8 +109,8 @@ export function apply(ctx) {
   installSelftest(ctx)
   /**
    * `session/event` is an Agent-scoped Cordis event: a listener on the root context
-   * never receives it. The interceptor therefore tails each live Agent session log
-   * instead, holding one cursor per session so a delivery is built exactly once.
+   * never receives it. The interceptor therefore tails each live Agent session log,
+   * holding one cursor per session so a delivery is built exactly once.
    * @type {Map<string, number>}
    */
   const cursors = new Map()
@@ -112,15 +120,12 @@ export function apply(ctx) {
         const session = agent?.session
         const sessionId = String(session?.id ?? '')
         if (sessionId === '') continue
-        const cursor = cursors.get(sessionId)
-        if (cursor === undefined) {
-          // seed from the current tail so pre-existing history is never re-projected
-          const history = session.snapshotEvents()
-          const last = history.at(-1)
-          cursors.set(sessionId, last === undefined ? 0 : last.seq + 1)
-          continue
-        }
-        for (const event of session.snapshotEvents(cursor)) {
+        const known = cursors.get(sessionId)
+        // A session first seen now may already carry the action message that woke it;
+        // scanning from 0 keeps it. Idempotent projection refuses replayed deliveries.
+        const from = known ?? 0
+        if (known === undefined) cursors.set(sessionId, 0)
+        for (const event of session.snapshotEvents(from)) {
           if (event?.type === 'user/message') {
             const text = extractMessageText(event)
             if (isActionText(text)) {
@@ -129,7 +134,7 @@ export function apply(ctx) {
                 ctx.logger.warn(`a2ui-interceptor: delivery rejected (${built.reason})`)
               } else {
                 const result = ctx.agUi.projectDelivery({ sessionId, delivery: built.delivery })
-                if (!result.accepted && result.reason !== 'duplicate-identity') {
+                if (!result.accepted && result.reason !== 'duplicate-identity' && result.reason !== 'unknown-thread') {
                   ctx.logger.warn(`a2ui-interceptor: projection refused (${result.reason})`)
                 }
               }
