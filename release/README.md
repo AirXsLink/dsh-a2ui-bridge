@@ -82,6 +82,41 @@ set "DSH_AG_UI_SHARED_SECRET=至少16字节的随机串"
 
 PowerShell 用 `$env:NAME='...'`。
 
+### DSH 桌面客户端（GUI 启动）
+
+桌面版没有命令行可带 env，变量要写在**用户级环境**里，客户端进程会继承：
+
+```cmd
+setx DSH_AG_UI_PROVIDER "deepseek-account"
+setx DSH_AG_UI_MODEL "deepseek-flash"
+setx DSH_AG_UI_SHARED_SECRET "<至少16字节>"
+```
+
+`setx` 只对新进程生效，**必须完全退出并重启 DSH 客户端**（托盘也要退）。
+如果重启后仍不生效，可能是启动器（explorer）缓存了旧环境，注销/重开 shell 或重启电脑即可。
+
+确认生效：对 `http://127.0.0.1:<GUI 端口>/ag-ui` 发任意 POST，
+
+- **401** → 路由已挂载，`ag-ui` 行启用
+- **404** → 三个变量没被读到，插件处于 disabled
+
+### AG-UI 客户端接入
+
+```
+POST http://127.0.0.1:<GUI 端口>/ag-ui
+Authorization: Bearer <DSH_AG_UI_SHARED_SECRET>
+x-dsh-tenant-id: <tenant>
+x-dsh-user-id:   <user>
+Content-Type: application/json
+
+{ "threadId": "...", "runId": "...", "messages": [], "tools": [], "context": [], "state": {} }
+```
+
+- GUI 端口**每次重启会变**，以 DSH 给出的 URL 为准（`dsh web --port <n>` 可固定）
+- 首轮 `messages: []` 是 history-only run，只建 thread、不驱动模型
+- 之后该 thread 的会话里出现 `[A2UI action]`，SSE 里就会出现 CUSTOM `dsh:a2ui:action`
+- **注意**：在 DSH GUI 里操作自己的会话时，A2UI 点击没有网关 binding，会返回 `unknown-thread`（只记日志，不报错）
+
 ## 验证（不花模型额度）
 
 ```powershell

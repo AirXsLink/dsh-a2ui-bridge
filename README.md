@@ -68,6 +68,35 @@ node .\release\probe-agui-thread.mjs
 插件内置自检模式（`A2UI_INTERCEPTOR_SELFTEST=1`）：启动后轮询网关拥有的 Agent，
 推一条合成交付物并把结果写入 `A2UI_INTERCEPTOR_SELFTEST_OUT`。默认关闭。
 
+## 在 DSH 客户端里跑
+
+插件装进 profile 后，DSH 启动时加载；外部 AG-UI 客户端（BFF）这样接入：
+
+```
+POST http://127.0.0.1:<端口>/ag-ui
+Authorization: Bearer <DSH_AG_UI_SHARED_SECRET>
+x-dsh-tenant-id: <tenant>
+x-dsh-user-id:   <user>
+Content-Type: application/json
+
+{ "threadId": "...", "runId": "...", "messages": [], "tools": [], "context": [], "state": {} }
+```
+
+- 端口：桌面客户端的 Web GUI 端口每次重启会变，以 DSH 给出的 URL 为准；`dsh web --port <n>` 可固定
+- 无认证请求返回 **401** 说明 `/ag-ui` 已挂载；返回 404 说明三个环境变量没生效
+- 客户端首轮 `messages: []` 是 history-only run，只建 thread、不驱动模型，适合先探活
+- 之后该 thread 的会话里出现 `[A2UI action]` 用户消息，就会在 SSE 里收到 CUSTOM `dsh:a2ui:action`
+
+## 测试
+
+```powershell
+# 工作区（dshUI桥接）里的 68 例回归
+node --test tests/translator.test.mjs tests/interceptor.test.mjs tests/listener.test.mjs tests/real-agui-adapter.test.mjs
+```
+
+插件本体的校验：`typecheck` + `build`（fork 仓库 `pnpm typecheck && pnpm build`），
+`release/dsh-ag-ui-0.1.0-r3-fixed.tgz` 即由该构建产物打包。
+
 ## 边界
 
 - 只投影新消息，不回溯历史（冷回放未实现）。
@@ -86,7 +115,7 @@ node .\release\probe-agui-thread.mjs
 
 | 文件 | 说明 |
 |---|---|
-| `dsh-ag-ui-0.1.0-r3-fixed.tgz` | 修复版 dsh-ag-ui（由 `AirXsLink/dsh-ag-ui@9602957` 构建） |
+| `dsh-ag-ui-0.1.0-r3-fixed.tgz` | 修复版 dsh-ag-ui（由 `AirXsLink/dsh-ag-ui@96e102c` 构建） |
 | `dsh-a2ui-interceptor-0.0.1.tgz` | 本插件的打包版本 |
 | `install.cmd` / `install.ps1` | 一键安装（自动定位 `dsh.cmd`；`.cmd` 内部用 `-ExecutionPolicy Bypass`） |
 | `probe-agui-thread.mjs` | 免模型额度的端到端验证 |
