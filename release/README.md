@@ -1,5 +1,20 @@
 # DSH × AG-UI × A2UI 桥接套件（r3-fixed）
 
+> **前置插件（缺一不可）**
+>
+> | 插件 | 角色 | 要求 |
+> |---|---|---|
+> | **`dsh-a2ui`** | 渲染 A2UI 卡片、产生 `[A2UI action]` 用户消息 | 目标 profile 必须已装；未装时 `install.cmd -WithA2UI` 从 npm 装（当前 0.4.0） |
+> | **`dsh-ag-ui`** | AG-UI 网关：`/ag-ui` 路由 + `projectDelivery` | **必须是带 `projectDelivery` 的构建**（`AirXsLink/dsh-ag-ui` main，或本套件的 r3-fixed tgz）；官方 0.1.0 **没有**该方法 |
+>
+> 本插件（`dsh-a2ui-interceptor`）由本套件提供。三者缺一，桥接不工作。
+>
+> 检查目标 profile 已装了什么：
+>
+> ```powershell
+> dsh --profile web --dump-config | Select-String '== (dsh-a2ui|dsh-ag-ui|dsh-a2ui-interceptor)'
+> ```
+
 把 DSH 会话里由 `dsh-a2ui` 产生的 `[A2UI action]` 用户消息，投影成 AG-UI thread 上的
 CUSTOM 事件（`dsh:a2ui:action`），让外部 AG-UI 客户端可以只做状态同步、不再重复发起请求。
 
@@ -20,10 +35,8 @@ CUSTOM 事件（`dsh:a2ui:action`），让外部 AG-UI 客户端可以只做状�
 - Node.js `^22.19.0 || >=24.0.0`
 - 目标 profile 已存在（默认 `web`）
 - 目标 profile 里已配置可用的模型 provider（`DSH_AG_UI_PROVIDER` 必须对得上）
-- **`dsh-a2ui`**：A2UI 动作消息的来源。已装则复用；未装时脚本会明确提示，
-  加 `-WithA2UI` 可从 npm 自动安装（`dsh-a2ui`，当前 0.4.0）
-- **`dsh-ag-ui`**：套件会把目标 profile 里的它替换成 `9602957` 构建（官方 0.1.0
-  没有 `projectDelivery`，桥接会拿不到方法）。脚本会打印替换提示
+- 两个前置插件（`dsh-a2ui`、`dsh-ag-ui`）的要求见文首「前置插件」表；
+  脚本会检测 profile 现状并打印 `dsh-ag-ui` 的替换提示
 
 ## 安装
 

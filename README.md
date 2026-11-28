@@ -1,5 +1,20 @@
 # dsh-a2ui-bridge
 
+> **前置插件（缺一不可）**
+>
+> | 插件 | 角色 | 要求 |
+> |---|---|---|
+> | **`dsh-a2ui`** | 渲染 A2UI 卡片、产生 `[A2UI action]` 用户消息 | 目标 profile 必须已装；未装时 `release\install.cmd -WithA2UI` 从 npm 装（当前 0.4.0） |
+> | **`dsh-ag-ui`** | AG-UI 网关：`/ag-ui` 路由 + `projectDelivery` | **必须是带 `projectDelivery` 的构建**（`AirXsLink/dsh-ag-ui` main，或本仓库 release 里的 r3-fixed tgz）；官方 0.1.0 **没有**该方法 |
+>
+> 本插件（`dsh-a2ui-interceptor`）由本仓库提供。三者缺一，桥接不工作。
+>
+> 检查目标 profile 已装了什么：
+>
+> ```powershell
+> dsh --profile web --dump-config | Select-String '== (dsh-a2ui|dsh-ag-ui|dsh-a2ui-interceptor)'
+> ```
+
 把 DSH 会话里的 A2UI 用户动作投影到 AG-UI thread 的 Host 侧旁听插件。
 
 DSH 原生渲染的 A2UI 界面在点击 `action.event` 按钮时会向会话里写入一条
@@ -21,12 +36,11 @@ dsh-a2ui 点击
 只用 `sessionId` 定位 thread：它是 Gateway 创建 thread 时的 durable 会话身份，
 旁听层不猜测 `threadId`，也不伪造身份。
 
-## 依赖
+## 环境要求
 
-- DSH 0.2.2 系列
-- 目标 profile 里已安装 `dsh-a2ui`（动作消息的来源）
-- 目标 profile 里的 `dsh-ag-ui` 必须暴露 `projectDelivery`
-  （见 `AirXsLink/dsh-ag-ui` 的 main，或离线套件里的 r3-fixed tgz）
+- DSH 0.2.2 系列（peer 范围 `>=0.2.1-rc.2 <0.3.0-0`）
+- 两个前置插件的要求见文首「前置插件」表：`dsh-a2ui` 必须在目标 profile 里，
+  `dsh-ag-ui` 必须暴露 `projectDelivery`
 
 ## 安装
 
